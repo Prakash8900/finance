@@ -1,12 +1,12 @@
 {
     "name": "Fibbl - Smart Cash Book",
     "short_name": "Fibbl",
-    "description": "Smart Cash Book — Track income & expenses offline. Free, private, no ads.",
+    "description": "Smart Cash Book & Personal Finance — Track income, expenses, savings goals, EMIs, and budgets offline.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
-    "background_color": "#0F3460",
-    "theme_color": "#1B4F8A",
+    "background_color": "#0B1120",
+    "theme_color": "#0B2545",
     "orientation": "portrait-primary",
     "categories": ["finance", "productivity"],
     "icons": [

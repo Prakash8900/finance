@@ -246,6 +246,180 @@ const Repository = (() => {
         }
     };
 
+    // ── Savings Goals ────────────────────────────────────────
+
+    const savingsGoals = {
+        getAll: function() {
+            return promisify(getStore('savingsGoals').getAll());
+        },
+
+        getById: function(id) {
+            return promisify(getStore('savingsGoals').get(id));
+        },
+
+        create: function(data) {
+            var now = new Date().toISOString();
+            var goal = {
+                name: data.name,
+                targetAmount: parseFloat(data.targetAmount) || 0,
+                currentAmount: parseFloat(data.currentAmount) || 0,
+                targetDate: data.targetDate || '',
+                category: data.category || 'General',
+                color: data.color || '#059669',
+                notes: data.notes || '',
+                createdAt: now,
+                updatedAt: now
+            };
+            return promisify(getStore('savingsGoals', 'readwrite').add(goal));
+        },
+
+        update: function(goal) {
+            goal.updatedAt = new Date().toISOString();
+            return promisify(getStore('savingsGoals', 'readwrite').put(goal));
+        },
+
+        remove: function(id) {
+            return promisify(getStore('savingsGoals', 'readwrite').delete(id));
+        }
+    };
+
+    // ── EMIs & Recurring Bills ───────────────────────────────
+
+    const emis = {
+        getAll: function() {
+            return promisify(getStore('emis').getAll());
+        },
+
+        getById: function(id) {
+            return promisify(getStore('emis').get(id));
+        },
+
+        create: function(data) {
+            var now = new Date().toISOString();
+            var emi = {
+                name: data.name,
+                lender: data.lender || '',
+                principal: parseFloat(data.principal) || 0,
+                interestRate: parseFloat(data.interestRate) || 0,
+                tenureMonths: parseInt(data.tenureMonths, 10) || 12,
+                emiAmount: parseFloat(data.emiAmount) || 0,
+                dueDay: parseInt(data.dueDay, 10) || 5,
+                paidMonths: parseInt(data.paidMonths, 10) || 0,
+                startDate: data.startDate || '',
+                category: data.category || 'EMI / Loan',
+                lastPaidMonth: data.lastPaidMonth || '',
+                autoNotify: data.autoNotify !== false,
+                createdAt: now,
+                updatedAt: now
+            };
+            return promisify(getStore('emis', 'readwrite').add(emi));
+        },
+
+        update: function(emi) {
+            emi.updatedAt = new Date().toISOString();
+            return promisify(getStore('emis', 'readwrite').put(emi));
+        },
+
+        remove: function(id) {
+            return promisify(getStore('emis', 'readwrite').delete(id));
+        }
+    };
+
+    // ── Category Budgets ─────────────────────────────────────
+
+    const budgets = {
+        getAll: function() {
+            return promisify(getStore('budgets').getAll());
+        },
+
+        getByCategory: async function(category) {
+            var all = await this.getAll();
+            return all.find(function(b) { return b.category === category; }) || null;
+        },
+
+        set: async function(category, monthlyLimit) {
+            var existing = await this.getByCategory(category);
+            var limit = parseFloat(monthlyLimit) || 0;
+            if (existing) {
+                if (limit <= 0) {
+                    return this.remove(existing.id);
+                }
+                existing.monthlyLimit = limit;
+                existing.updatedAt = new Date().toISOString();
+                return promisify(getStore('budgets', 'readwrite').put(existing));
+            }
+            if (limit <= 0) return null;
+            return promisify(getStore('budgets', 'readwrite').add({
+                category: category,
+                monthlyLimit: limit,
+                updatedAt: new Date().toISOString()
+            }));
+        },
+
+        remove: function(id) {
+            return promisify(getStore('budgets', 'readwrite').delete(id));
+        }
+    };
+
+    // ── Notifications ────────────────────────────────────────
+
+    const notifications = {
+        getAll: async function() {
+            var all = await promisify(getStore('notifications').getAll());
+            all.sort(function(a, b) {
+                return (b.createdAt || '').localeCompare(a.createdAt || '');
+            });
+            return all;
+        },
+
+        findByKey: async function(key) {
+            if (!key) return null;
+            var all = await promisify(getStore('notifications').getAll());
+            return all.find(function(n) { return n.key === key; }) || null;
+        },
+
+        create: function(data) {
+            var record = {
+                key: data.key || '',
+                title: data.title || 'Notification',
+                message: data.message || '',
+                type: data.type || 'system',
+                severity: data.severity || 'info',
+                read: false,
+                actionView: data.actionView || '',
+                createdAt: data.createdAt || new Date().toISOString()
+            };
+            return promisify(getStore('notifications', 'readwrite').add(record));
+        },
+
+        markRead: async function(id) {
+            var item = await promisify(getStore('notifications').get(id));
+            if (item && !item.read) {
+                item.read = true;
+                return promisify(getStore('notifications', 'readwrite').put(item));
+            }
+        },
+
+        markAllRead: async function() {
+            var all = await promisify(getStore('notifications').getAll());
+            var store = getStore('notifications', 'readwrite');
+            for (var i = 0; i < all.length; i++) {
+                if (!all[i].read) {
+                    all[i].read = true;
+                    store.put(all[i]);
+                }
+            }
+        },
+
+        remove: function(id) {
+            return promisify(getStore('notifications', 'readwrite').delete(id));
+        },
+
+        clear: function() {
+            return promisify(getStore('notifications', 'readwrite').clear());
+        }
+    };
+
     // ── Seed Defaults ────────────────────────────────────────
 
     async function seedDefaults() {
@@ -268,6 +442,7 @@ const Repository = (() => {
                 { name: 'Business', type: 'cashIn' },
                 { name: 'Investment', type: 'cashIn' },
                 { name: 'Interest', type: 'cashIn' },
+                { name: 'Savings Withdrawal', type: 'cashIn' },
                 { name: 'Gift Received', type: 'cashIn' },
                 { name: 'Other Income', type: 'cashIn' },
                 // Cash Out categories
@@ -283,6 +458,8 @@ const Repository = (() => {
                 { name: 'Utilities', type: 'cashOut' },
                 { name: 'Electricity', type: 'cashOut' },
                 { name: 'Rent', type: 'cashOut' },
+                { name: 'EMI / Loan', type: 'cashOut' },
+                { name: 'Savings Deposit', type: 'cashOut' },
                 { name: 'Shopping', type: 'cashOut' },
                 { name: 'Stationery', type: 'cashOut' },
                 { name: 'Entertainment', type: 'cashOut' },
@@ -297,6 +474,11 @@ const Repository = (() => {
             for (var i = 0; i < defaults.length; i++) {
                 await categories.create(defaults[i]);
             }
+        } else {
+            // Ensure new finance categories exist on upgraded databases
+            await categories.create({ name: 'EMI / Loan', type: 'cashOut' });
+            await categories.create({ name: 'Savings Deposit', type: 'cashOut' });
+            await categories.create({ name: 'Savings Withdrawal', type: 'cashIn' });
         }
 
         // Default settings
@@ -309,6 +491,23 @@ const Repository = (() => {
         if (await settings.get('currency') === null) {
             await settings.set('currency', APP_CONFIG.CURRENCY_SYMBOL);
         }
+        if (await settings.get('lowBalanceThreshold') === null) {
+            await settings.set('lowBalanceThreshold', 2000);
+        }
+        if (await settings.get('browserAlerts') === null) {
+            await settings.set('browserAlerts', false);
+        }
+        if (await settings.get('welcomedV2') === null) {
+            await settings.set('welcomedV2', true);
+            await notifications.create({
+                key: 'welcome-v2',
+                title: 'Welcome to Fibbl Pro',
+                message: 'Track cash flow, set savings goals, manage EMIs, and get smart payment alerts — all privately offline.',
+                type: 'system',
+                severity: 'info',
+                actionView: 'transactions'
+            });
+        }
     }
 
     // ── Bulk operations (for backup/restore) ─────────────────
@@ -319,53 +518,44 @@ const Repository = (() => {
             transactions: await transactions.getAll(),
             categories: await categories.getAll(),
             settings: await settings.getAll(),
+            savingsGoals: await savingsGoals.getAll(),
+            emis: await emis.getAll(),
+            budgets: await budgets.getAll(),
+            notifications: await notifications.getAll(),
             exportDate: new Date().toISOString(),
-            appVersion: '1.0.0'
+            appVersion: '2.0.0'
         };
     }
 
     async function importAll(data) {
-        // Clear all stores
-        var storeNames = ['accounts', 'transactions', 'categories', 'settings'];
+        var storeNames = ['accounts', 'transactions', 'categories', 'settings', 'savingsGoals', 'emis', 'budgets', 'notifications'];
         for (var s = 0; s < storeNames.length; s++) {
             await promisify(getStore(storeNames[s], 'readwrite').clear());
         }
 
-        // Import accounts
-        if (data.accounts) {
-            for (var i = 0; i < data.accounts.length; i++) {
-                await promisify(getStore('accounts', 'readwrite').add(data.accounts[i]));
-            }
-        }
-
-        // Import transactions
-        if (data.transactions) {
-            for (var j = 0; j < data.transactions.length; j++) {
-                await promisify(getStore('transactions', 'readwrite').add(data.transactions[j]));
-            }
-        }
-
-        // Import categories
-        if (data.categories) {
-            for (var k = 0; k < data.categories.length; k++) {
+        var addMany = async function(storeName, items, ignoreErrors) {
+            if (!items || !items.length) return;
+            for (var i = 0; i < items.length; i++) {
                 try {
-                    await promisify(getStore('categories', 'readwrite').add(data.categories[k]));
+                    await promisify(getStore(storeName, 'readwrite').put(items[i]));
                 } catch (e) {
-                    // Skip duplicates
+                    if (!ignoreErrors) throw e;
                 }
             }
-        }
+        };
 
-        // Import settings
-        if (data.settings) {
-            for (var m = 0; m < data.settings.length; m++) {
-                await promisify(getStore('settings', 'readwrite').put(data.settings[m]));
-            }
-        }
+        await addMany('accounts', data.accounts, false);
+        await addMany('transactions', data.transactions, false);
+        await addMany('categories', data.categories, true);
+        await addMany('settings', data.settings, true);
+        await addMany('savingsGoals', data.savingsGoals, true);
+        await addMany('emis', data.emis, true);
+        await addMany('budgets', data.budgets, true);
+        await addMany('notifications', data.notifications, true);
     }
 
     async function clearAll() {
-        var storeNames = ['accounts', 'transactions', 'categories', 'settings'];
+        var storeNames = ['accounts', 'transactions', 'categories', 'settings', 'savingsGoals', 'emis', 'budgets', 'notifications'];
         for (var i = 0; i < storeNames.length; i++) {
             await promisify(getStore(storeNames[i], 'readwrite').clear());
         }
@@ -376,6 +566,10 @@ const Repository = (() => {
         transactions: transactions,
         categories: categories,
         settings: settings,
+        savingsGoals: savingsGoals,
+        emis: emis,
+        budgets: budgets,
+        notifications: notifications,
         seedDefaults: seedDefaults,
         exportAll: exportAll,
         importAll: importAll,

@@ -178,36 +178,97 @@ const TransactionList = (() => {
 
         var list = document.getElementById('transaction-list');
         var currency = App.getCurrency();
+        var masked = App.isBalanceHidden ? App.isBalanceHidden() : false;
+        var maskAmt = function(txt) { return masked ? '•••••' : txt; };
 
         if (sorted.length === 0) {
-            list.innerHTML = '<div class="tx-empty">' +
-                '<div class="tx-empty-icon">📒</div>' +
-                '<div>No transactions found</div></div>';
-        } else {
-            var html = '';
-            for (var i = 0; i < sorted.length; i++) {
-                var t = sorted[i];
-                var isIn = t.type === 'cashIn';
-                var displayName = t.description || t.category || 'Transaction';
-                var dtStr = formatDate(t.date, t.time);
-
-                html += '<div class="tx-row" data-id="' + t.id + '" role="listitem">' +
-                    '<div class="tx-info">' +
-                        '<div class="tx-description">' + escapeHtml(displayName) + '</div>' +
-                        '<div class="tx-datetime">' + dtStr + '</div>' +
-                    '</div>' +
-                    '<div class="tx-amount-in">' + (isIn ? formatAmount(t.amount) : '') + '</div>' +
-                    '<div class="tx-amount-out">' + (!isIn ? formatAmount(t.amount) : '') + '</div>' +
+            list.innerHTML = '<div class="empty-state-card compact">' +
+                '<div class="empty-icon-circle accent">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>' +
+                '</div>' +
+                '<div class="empty-title">No transactions found</div>' +
+                '<div class="empty-sub">Tap Cash In or Cash Out to add your first entry, or import a bank statement.</div>' +
                 '</div>';
+        } else {
+            // Group transactions by date key
+            var groups = [];
+            var groupMap = {};
+            var todayIso = toISODate(new Date());
+            var yest = new Date(); yest.setDate(yest.getDate() - 1);
+            var yestIso = toISODate(yest);
+            var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            var formatGroupLabel = function(iso) {
+                if (!iso) return 'Unknown Date';
+                if (iso === todayIso) return 'Today';
+                if (iso === yestIso) return 'Yesterday';
+                var dObj = new Date(iso + 'T12:00');
+                return dObj.getDate() + ' ' + monthsShort[dObj.getMonth()] + ' ' + dObj.getFullYear();
+            };
+
+            for (var i = 0; i < sorted.length; i++) {
+                var tx = sorted[i];
+                var gKey = tx.date || 'unknown';
+                if (!groupMap[gKey]) {
+                    groupMap[gKey] = { key: gKey, label: formatGroupLabel(tx.date), net: 0, items: [] };
+                    groups.push(groupMap[gKey]);
+                }
+                groupMap[gKey].items.push(tx);
+                groupMap[gKey].net += tx.type === 'cashIn' ? (parseFloat(tx.amount) || 0) : -(parseFloat(tx.amount) || 0);
+            }
+
+            var html = '';
+            for (var g = 0; g < groups.length; g++) {
+                var grp = groups[g];
+                var netCls = grp.net > 0 ? 'emerald' : (grp.net < 0 ? 'crimson' : '');
+                var netPrefix = grp.net > 0 ? '+' : (grp.net < 0 ? '-' : '');
+                var netTxt = netPrefix + currency + ' ' + formatAmount(Math.abs(grp.net));
+
+                html += '<div class="tx-date-group">' +
+                    '<div class="tx-date-head">' +
+                        '<span class="tx-date-title">' + escapeHtml(grp.label) + '</span>' +
+                        '<span class="tx-date-net tabular ' + netCls + '">' + maskAmt(netTxt) + '</span>' +
+                    '</div>';
+
+                for (var j = 0; j < grp.items.length; j++) {
+                    var t = grp.items[j];
+                    var isIn = t.type === 'cashIn';
+                    var displayName = t.description || t.category || 'Transaction';
+                    var timeLabel = t.time ? t.time : '';
+                    var catText = t.category ? escapeHtml(t.category) : '';
+                    var metaLine = [catText, timeLabel, t.attachment ? 'Receipt' : ''].filter(Boolean).join(' · ') || (isIn ? 'Income' : 'Expense');
+                    var arrowSvg = isIn
+                        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>'
+                        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>';
+                    var amtText = (isIn ? '+' : '-') + currency + ' ' + formatAmount(t.amount);
+
+                    html += '<div class="tx-row ' + (isIn ? 'is-in' : 'is-out') + '" data-id="' + t.id + '" role="listitem" tabindex="0">' +
+                        '<div class="tx-avatar ' + (isIn ? 'in' : 'out') + '">' + arrowSvg + '</div>' +
+                        '<div class="tx-info">' +
+                            '<div class="tx-description">' + escapeHtml(displayName) + '</div>' +
+                            '<div class="tx-datetime">' + metaLine + '</div>' +
+                        '</div>' +
+                        '<div class="tx-amount-col">' +
+                            '<div class="tx-amount-val tabular ' + (isIn ? 'cash-in-color' : 'cash-out-color') + '">' +
+                                maskAmt(amtText) +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+                }
+
+                html += '</div>';
             }
             list.innerHTML = html;
         }
 
-        // Update date label
-        document.getElementById('date-label').textContent = getDateLabel();
+        var dateLabelEl = document.getElementById('date-label');
+        if (dateLabelEl) dateLabelEl.textContent = getDateLabel();
 
-        // Update summary
+        var countEl = document.getElementById('tx-count-label');
+        if (countEl) countEl.textContent = sorted.length + (sorted.length === 1 ? ' entry' : ' entries');
+
         updateSummary(filtered, accountId);
+        if (App.refreshQuickWidgets) App.refreshQuickWidgets();
     }
 
     function escapeHtml(str) {
@@ -221,6 +282,9 @@ const TransactionList = (() => {
     async function updateSummary(transactions, accountId) {
         var totalIn = 0;
         var totalOut = 0;
+        var currency = App.getCurrency();
+        var masked = App.isBalanceHidden ? App.isBalanceHidden() : false;
+        var m = function(txt) { return masked ? '•••••' : txt; };
 
         for (var i = 0; i < transactions.length; i++) {
             if (transactions[i].type === 'cashIn') {
@@ -231,18 +295,21 @@ const TransactionList = (() => {
         }
 
         var balance = totalIn - totalOut;
+        var rate = totalIn > 0 ? Math.max(0, Math.round((balance / totalIn) * 100)) : 0;
 
-        document.getElementById('summary-total-in').textContent = formatAmount(totalIn);
-        document.getElementById('summary-total-out').textContent = formatAmount(totalOut);
-        document.getElementById('summary-balance').textContent = formatAmount(balance);
+        document.getElementById('summary-total-in').textContent = m(currency + ' ' + formatAmount(totalIn));
+        document.getElementById('summary-total-out').textContent = m(currency + ' ' + formatAmount(totalOut));
+        document.getElementById('summary-balance').textContent = m((balance < 0 ? '-' : '') + currency + ' ' + formatAmount(Math.abs(balance)));
 
-        // Get opening balance for the account
+        var rateEl = document.getElementById('hero-savings-rate');
+        if (rateEl) rateEl.textContent = masked ? 'Hidden' : (rate + '% saved');
+
         var account = await Repository.accounts.getById(accountId);
         var openingBalance = account ? (account.openingBalance || 0) : 0;
         var totalBalance = openingBalance + balance;
 
-        document.getElementById('summary-opening-balance').textContent = formatAmount(openingBalance);
-        document.getElementById('summary-total-balance').textContent = formatAmount(totalBalance);
+        document.getElementById('summary-opening-balance').textContent = m(currency + ' ' + formatAmount(openingBalance));
+        document.getElementById('summary-total-balance').textContent = m((totalBalance < 0 ? '-' : '') + currency + ' ' + formatAmount(Math.abs(totalBalance)));
     }
 
     // ── Navigation ───────────────────────────────────────────

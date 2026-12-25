@@ -9,5 +9,5 @@ const APP_CONFIG = {
     CURRENCY_SYMBOL: '₹',
     APP_NAME: 'Fibbl',
     DB_NAME: 'FibblDB',
-    DB_VERSION: 1
+    DB_VERSION: 2
 };

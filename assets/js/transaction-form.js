@@ -17,17 +17,21 @@ const TransactionForm = (() => {
 
         // Switch headers
         document.getElementById('main-header').classList.add('hidden');
+        document.getElementById('settings-header').classList.add('hidden');
+        document.getElementById('import-header').classList.add('hidden');
         document.getElementById('form-header').classList.remove('hidden');
 
         // Switch views
-        document.getElementById('view-transactions').classList.add('hidden');
+        document.querySelectorAll('.view').forEach(function(v) { v.classList.add('hidden'); });
         document.getElementById('view-transaction-form').classList.remove('hidden');
 
         // Set title
         document.getElementById('form-title').textContent = editingId ? 'Edit Transaction' : 'Add Transaction';
 
-        // Show/hide delete button
+        // Show/hide delete & duplicate buttons
         document.getElementById('btn-delete-tx').classList.toggle('hidden', !editingId);
+        var dupBtn = document.getElementById('btn-duplicate-tx');
+        if (dupBtn) dupBtn.classList.toggle('hidden', !editingId);
 
         // Reset form
         resetForm();
@@ -60,14 +64,9 @@ const TransactionForm = (() => {
     }
 
     function hide() {
-        document.getElementById('form-header').classList.add('hidden');
-        document.getElementById('main-header').classList.remove('hidden');
-
-        document.getElementById('view-transaction-form').classList.add('hidden');
-        document.getElementById('view-transactions').classList.remove('hidden');
-
         editingId = null;
         attachmentData = null;
+        App.showTransactionView();
     }
 
     // ── Helpers ──────────────────────────────────────────────
@@ -188,6 +187,7 @@ const TransactionForm = (() => {
 
                 hide();
                 TransactionList.render();
+                if (typeof NotificationCenter !== 'undefined') NotificationCenter.runChecks();
 
             } else {
                 // ── ADD MODE: save, reset form, stay on Add Transaction ──
@@ -224,6 +224,7 @@ const TransactionForm = (() => {
                 // Update the transaction list in the background so totals are fresh
                 // when the user returns via Back
                 TransactionList.render();
+                if (typeof NotificationCenter !== 'undefined') NotificationCenter.runChecks();
             }
 
         } catch (e) {
@@ -236,18 +237,53 @@ const TransactionForm = (() => {
 
     function confirmDelete() {
         if (!editingId) return;
+        var idToRemove = editingId;
 
-        App.showConfirm('Are you sure you want to delete this transaction?', async function() {
+        App.showConfirm('Delete this transaction?', async function() {
             try {
-                await Repository.transactions.remove(editingId);
-                App.showToast('Transaction deleted');
+                var backup = await Repository.transactions.getById(idToRemove);
+                await Repository.transactions.remove(idToRemove);
                 hide();
                 TransactionList.render();
+                if (typeof NotificationCenter !== 'undefined') NotificationCenter.runChecks();
+
+                if (backup && App.showToast) {
+                    App.showToast('Transaction deleted', 'Undo', async function() {
+                        var copy = Object.assign({}, backup);
+                        delete copy.id;
+                        await Repository.transactions.create(copy);
+                        TransactionList.render();
+                        App.showToast('Transaction restored');
+                    });
+                } else {
+                    App.showToast('Transaction deleted');
+                }
             } catch (e) {
                 console.error('Delete error:', e);
                 App.showToast('Error deleting transaction');
             }
         });
+    }
+
+    async function duplicateCurrent() {
+        if (!editingId) return;
+        var orig = await Repository.transactions.getById(editingId);
+        if (!orig) return;
+        var now = new Date();
+        await Repository.transactions.create({
+            accountId: orig.accountId,
+            type: orig.type,
+            amount: orig.amount,
+            description: orig.description,
+            category: orig.category,
+            date: toISODate(now),
+            time: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
+            attachment: orig.attachment || null
+        });
+        hide();
+        TransactionList.render();
+        if (typeof NotificationCenter !== 'undefined') NotificationCenter.runChecks();
+        App.showToast('Entry duplicated for today');
     }
 
     // ── Attachment ────────────────────────────────────────────
@@ -297,8 +333,10 @@ const TransactionForm = (() => {
         // Back button
         document.getElementById('btn-back').addEventListener('click', hide);
 
-        // Delete button
+        // Delete & Duplicate buttons
         document.getElementById('btn-delete-tx').addEventListener('click', confirmDelete);
+        var dupBtn = document.getElementById('btn-duplicate-tx');
+        if (dupBtn) dupBtn.addEventListener('click', duplicateCurrent);
 
         // Camera button
         document.getElementById('btn-camera').addEventListener('click', function() {

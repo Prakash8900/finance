@@ -2,598 +2,1146 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Fibbl - Smart Cash Book | Income & Expense Tracker</title>
-    <meta name="description" content="Fibbl Smart Cash Book — Track daily income & expenses offline. Free, private, no ads, no login needed. Works on any device.">
-    <meta name="theme-color" content="#1B4F8A">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Fibbl — Mobile Cash Book &amp; Finance</title>
+    <meta name="description" content="Fibbl Smart Cash Book — Mobile-first offline finance tracker for income, expenses, savings goals, EMIs, and budgets with phone alerts.">
+    <meta property="og:title" content="Fibbl — Mobile Cash Book &amp; Finance">
+    <meta property="og:description" content="Track income, expenses, savings goals, EMIs, and budgets offline with mobile reminders.">
+    <meta name="theme-color" content="#0B2545">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Fibbl">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
     <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-    <!-- ═══════════════ SIDEBAR OVERLAY ═══════════════ -->
-    <div id="sidebar-overlay" class="sidebar-overlay" role="presentation"></div>
+    <!-- ═══════════════ MOBILE-ONLY APP SHELL ═══════════════ -->
+    <div class="app-shell">
 
-    <!-- ═══════════════ PWA INSTALL BANNER ═══════════════ -->
-    <div id="pwa-install-banner" class="pwa-banner hidden" role="complementary" aria-label="Install app">
-        <div class="pwa-banner-left">
-            <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
-                <rect width="40" height="40" rx="10" fill="url(#bannerGrad)"/>
-                <text x="12" y="27" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="white">F</text>
-                <defs><linearGradient id="bannerGrad" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#1B4F8A"/><stop offset="100%" stop-color="#0F3460"/></linearGradient></defs>
-            </svg>
-            <div class="pwa-banner-text">
-                <div class="pwa-banner-title">Install Fibbl App</div>
-                <div class="pwa-banner-sub">Offline · Free · No ads</div>
-            </div>
-        </div>
-        <div class="pwa-banner-actions">
-            <button id="pwa-install-btn" class="pwa-btn-install" type="button">Install</button>
-            <button id="pwa-dismiss-btn" class="pwa-btn-dismiss" type="button" aria-label="Dismiss">×</button>
-        </div>
-    </div>
+        <!-- Sidebar Drawer Overlay -->
+        <div id="sidebar-overlay" class="sidebar-overlay" role="presentation"></div>
 
-    <!-- ═══════════════ iOS INSTALL TIP ═══════════════ -->
-    <div id="ios-install-tip" class="ios-tip-overlay hidden" role="dialog" aria-modal="true" aria-label="Add to home screen">
-        <div class="ios-tip-card">
-            <button id="ios-tip-close" class="ios-tip-close" type="button" aria-label="Close">×</button>
-            <div class="ios-tip-icon">
-                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                    <rect width="40" height="40" rx="10" fill="url(#iosTipGrad)"/>
-                    <text x="12" y="27" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="white">F</text>
-                    <defs><linearGradient id="iosTipGrad" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#1B4F8A"/><stop offset="100%" stop-color="#0F3460"/></linearGradient></defs>
-                </svg>
-            </div>
-            <div class="ios-tip-title">Install Fibbl on iPhone</div>
-            <div class="ios-tip-steps">
-                <div class="ios-tip-step">
-                    <span class="ios-step-num">1</span>
-                    <span>Tap the <strong>Share</strong> button
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin:0 2px"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" stroke="#1B4F8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    in Safari</span>
+        <!-- Slide-Out Mobile Menu Drawer -->
+        <aside id="sidebar" class="sidebar" aria-label="Menu">
+            <div class="sidebar-brand">
+                <div class="brand-mark">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5h12"/><path d="M5 12h9"/><path d="M12 18l4-4 3 3"/></svg>
                 </div>
-                <div class="ios-tip-step">
-                    <span class="ios-step-num">2</span>
-                    <span>Scroll down &amp; tap <strong>“Add to Home Screen”</strong></span>
-                </div>
-                <div class="ios-tip-step">
-                    <span class="ios-step-num">3</span>
-                    <span>Tap <strong>Add</strong> — Fibbl is now on your home screen!</span>
+                <div>
+                    <div class="sidebar-app-name">Fibbl</div>
+                    <div class="sidebar-app-sub">Smart Cash Book</div>
                 </div>
             </div>
-            <button id="ios-tip-done" class="pwa-btn-install" type="button" style="width:100%;margin-top:12px">Got it!</button>
-        </div>
-    </div>
 
-    <!-- ═══════════════ SIDEBAR ═══════════════ -->
-    <nav id="sidebar" class="sidebar" aria-label="Main navigation">
-        <div class="sidebar-header">
-            <div class="sidebar-icon-wrap">
-                <!-- Fibbl Logo SVG -->
-                <svg class="sidebar-logo-svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="40" height="40" rx="10" fill="url(#sidebarGrad)"/>
-                    <text x="12" y="27" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="white">F</text>
-                    <path d="M22 29 L25 24 L28 29" stroke="#10B981" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    <defs>
-                        <linearGradient id="sidebarGrad" x1="0" y1="0" x2="40" y2="40">
-                            <stop offset="0%" stop-color="#1B4F8A"/>
-                            <stop offset="100%" stop-color="#0F3460"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
+            <div class="sidebar-section-label">Finance</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item active" data-view="transactions">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>
+                    <span>Cash Book</span>
+                </li>
+                <li class="sidebar-item" data-view="savings">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8S13.4 11.3 12 11.3s-2.5.8-2.5 1.8 1.1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/></svg></span>
+                    <span>Savings Goals</span>
+                </li>
+                <li class="sidebar-item" data-view="emi">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+                    <span>EMIs &amp; Bills</span>
+                </li>
+                <li class="sidebar-item" data-view="analytics">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></span>
+                    <span>Analytics</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-section-label">Manage</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item" data-view="accounts">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg></span>
+                    <span>Accounts</span>
+                </li>
+                <li class="sidebar-item" data-view="import">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+                    <span>Import Statement</span>
+                </li>
+                <li class="sidebar-item" data-view="settings">
+                    <span class="si-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+                    <span>Settings</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button type="button" id="btn-sidebar-theme" class="sidebar-theme-btn">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    <span>Switch Light / Dark</span>
+                </button>
             </div>
-            <div class="sidebar-app-name">Fibbl</div>
-            <div class="sidebar-subtitle">Smart Cash Book</div>
-        </div>
-        <ul class="sidebar-menu">
-            <li class="sidebar-item active" data-view="transactions">
-                <span class="si-icon">📒</span>
-                <span>Cash Book</span>
-            </li>
-            <li class="sidebar-item" data-view="accounts">
-                <span class="si-icon">🏦</span>
-                <span>Accounts</span>
-            </li>
-            <li class="sidebar-item" data-view="import">
-                <span class="si-icon">📥</span>
-                <span>Import Statement</span>
-            </li>
-            <li class="sidebar-item" data-view="settings">
-                <span class="si-icon">⚙️</span>
-                <span>Settings</span>
-            </li>
-            <li class="sidebar-item" data-view="about">
-                <span class="si-icon">ℹ️</span>
-                <span>About</span>
-            </li>
-        </ul>
-    </nav>
+        </aside>
 
-    <!-- ═══════════════ APP CONTAINER ═══════════════ -->
-    <div id="app" class="app">
-
-        <!-- ─── MAIN HEADER (Transaction list) ─── -->
+        <!-- ─── LOCKED TOP HEADERS (never scroll away) ─── -->
         <header id="main-header" class="header">
             <button id="btn-hamburger" class="header-btn" aria-label="Open menu" type="button">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             </button>
-            <button id="header-title" class="header-title" type="button" aria-label="Switch account">
-                <span id="header-account-name">Cash Book</span>
-                <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 12 12"><path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+            <button id="header-title" class="account-switcher-btn" type="button" aria-label="Switch account">
+                <span id="header-account-name" class="truncate">Cash Book</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="header-spacer"></div>
-            <button id="btn-search" class="header-btn" aria-label="Search" type="button">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <button id="btn-privacy-toggle" class="header-btn" aria-label="Hide balances" type="button">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button id="btn-search" class="header-btn" aria-label="Search transactions" type="button">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            </button>
+            <button id="btn-notifications" class="header-btn notif-btn" aria-label="Notifications" type="button">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                <span class="notif-badge hidden">0</span>
             </button>
             <button id="btn-menu" class="header-btn" aria-label="More options" type="button">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
             </button>
         </header>
 
-        <!-- ─── FORM HEADER (Add/Edit Transaction) ─── -->
         <header id="form-header" class="header hidden">
             <button id="btn-back" class="header-btn" aria-label="Go back" type="button">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <span id="form-title" class="header-title-text">Add Transaction</span>
             <div class="header-spacer"></div>
+            <button id="btn-duplicate-tx" class="header-btn hidden" aria-label="Duplicate entry for today" type="button">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
             <button id="btn-delete-tx" class="header-btn delete-btn hidden" aria-label="Delete transaction" type="button">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m-1 0v12a2 2 0 01-2 2H9a2 2 0 01-2-2V6h10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m-1 0v12a2 2 0 01-2 2H9a2 2 0 01-2-2V6h10z"/></svg>
             </button>
         </header>
 
-        <!-- ─── SETTINGS HEADER ─── -->
         <header id="settings-header" class="header hidden">
             <button id="btn-settings-back" class="header-btn" aria-label="Go back" type="button">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <span class="header-title-text">Settings</span>
             <div class="header-spacer"></div>
         </header>
 
-        <!-- ─── IMPORT HEADER ─── -->
         <header id="import-header" class="header hidden">
             <button id="btn-import-back" class="header-btn" aria-label="Go back" type="button">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
-            <span class="header-title-text">Import Bank Statement</span>
+            <span class="header-title-text">Import Statement</span>
             <div class="header-spacer"></div>
         </header>
 
-        <!-- ═══════════════ VIEW: TRANSACTIONS ═══════════════ -->
-        <main id="view-transactions" class="view active">
-            <!-- Filter Pills -->
-            <div class="filter-pills-row">
-                <div class="filter-pills">
-                    <button class="pill active" data-filter="all" type="button">All</button>
-                    <button class="pill" data-filter="daily" type="button">Daily</button>
-                    <button class="pill" data-filter="weekly" type="button">Weekly</button>
-                    <button class="pill" data-filter="monthly" type="button">Monthly</button>
-                    <button class="pill" data-filter="yearly" type="button">Yearly</button>
-                </div>
-            </div>
+        <!-- ─── ONLY THIS MIDDLE AREA SCROLLS (footer stays 100% locked!) ─── -->
+        <div id="app-viewport" class="app-viewport">
 
-            <!-- Date Navigation -->
-            <div class="date-nav">
-                <button id="btn-date-prev" class="date-nav-btn" type="button" aria-label="Previous period">
-                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <span id="date-label" class="date-label">All</span>
-                <button id="btn-date-next" class="date-nav-btn" type="button" aria-label="Next period">
-                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-            </div>
+            <!-- VIEW 1: CASH BOOK -->
+            <main id="view-transactions" class="view active">
+                <div class="page-wrap">
 
-            <!-- Table Header -->
-            <div class="table-header">
-                <span class="th-date">Date</span>
-                <span class="th-cash-in">Cash In</span>
-                <span class="th-cash-out">Cash Out</span>
-            </div>
-
-            <!-- Transaction List -->
-            <div id="transaction-list" class="transaction-list" role="list">
-                <!-- Populated by transactions.js -->
-            </div>
-
-            <!-- Bottom Controls -->
-            <div class="bottom-controls">
-                <div class="bottom-buttons">
-                    <button id="btn-add-cash-in" class="btn-cash-in" type="button">Cash In</button>
-                    <button id="btn-add-cash-out" class="btn-cash-out" type="button">Cash Out</button>
-                </div>
-                <div class="summary-table">
-                    <div class="summary-row">
-                        <div class="summary-cell">
-                            <div class="summary-label">Total Cash In</div>
-                            <div id="summary-total-in" class="summary-value cash-in-color">0</div>
+                    <section class="wealth-hero" aria-label="Account summary">
+                        <div class="wealth-hero-top">
+                            <div>
+                                <div class="wealth-label">Net Total Balance</div>
+                                <div id="summary-total-balance" class="wealth-amount tabular">₹ 0</div>
+                            </div>
+                            <div class="wealth-rate-wrap">
+                                <span id="hero-savings-rate" class="wealth-rate-text tabular">0% saved</span>
+                                <span class="wealth-opening">Open <span id="summary-opening-balance" class="tabular">₹ 0</span></span>
+                            </div>
                         </div>
-                        <div class="summary-cell">
-                            <div class="summary-label">Total Cash Out</div>
-                            <div id="summary-total-out" class="summary-value cash-out-color">0</div>
+
+                        <div class="wealth-metrics-row">
+                            <div class="wealth-metric">
+                                <span class="wealth-metric-lbl">Cash In</span>
+                                <span id="summary-total-in" class="wealth-metric-val in tabular">₹ 0</span>
+                            </div>
+                            <div class="wealth-metric-sep"></div>
+                            <div class="wealth-metric">
+                                <span class="wealth-metric-lbl">Cash Out</span>
+                                <span id="summary-total-out" class="wealth-metric-val out tabular">₹ 0</span>
+                            </div>
+                            <div class="wealth-metric-sep"></div>
+                            <div class="wealth-metric">
+                                <span class="wealth-metric-lbl">Period Net</span>
+                                <span id="summary-balance" class="wealth-metric-val tabular">₹ 0</span>
+                            </div>
                         </div>
-                        <div class="summary-cell">
-                            <div class="summary-label">Balance</div>
-                            <div id="summary-balance" class="summary-value">0</div>
+
+                        <div class="hero-actions-row">
+                            <button id="btn-add-cash-in" class="hero-btn in" type="button">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                                <span>Cash In</span>
+                            </button>
+                            <button id="btn-add-cash-out" class="hero-btn out" type="button">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>
+                                <span>Cash Out</span>
+                            </button>
+                            <button id="btn-quick-import" class="hero-btn ghost" type="button">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>Import</span>
+                            </button>
+                            <button id="btn-quick-report" class="hero-btn ghost" type="button">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <span>Report</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <div class="ledger-toolbar">
+                        <div class="segmented-control full" role="tablist" aria-label="Time filter">
+                            <button class="pill active" data-filter="all" type="button">All</button>
+                            <button class="pill" data-filter="daily" type="button">Day</button>
+                            <button class="pill" data-filter="weekly" type="button">Week</button>
+                            <button class="pill" data-filter="monthly" type="button">Month</button>
+                            <button class="pill" data-filter="yearly" type="button">Year</button>
+                        </div>
+
+                        <div class="date-nav full">
+                            <button id="btn-date-prev" class="date-nav-btn" type="button" aria-label="Previous period">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="15 18 9 12 15 6"/></svg>
+                            </button>
+                            <span id="date-label" class="date-label">All</span>
+                            <button id="btn-date-next" class="date-nav-btn" type="button" aria-label="Next period">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
                         </div>
                     </div>
-                    <div class="balance-footer">
-                        <div class="balance-row">
-                            <span>Opening Balance</span>
-                            <span id="summary-opening-balance">0</span>
+
+                    <section class="panel-card">
+                        <div class="panel-card-head">
+                            <h2 class="section-heading">Transactions</h2>
+                            <span id="tx-count-label" class="muted-meta">0 entries</span>
                         </div>
-                        <div class="balance-row total">
-                            <span>Balance</span>
-                            <span id="summary-total-balance">0</span>
+                        <div id="transaction-list" class="transaction-list" role="list"></div>
+                    </section>
+
+                    <div class="widget-stack">
+                        <section class="panel-card">
+                            <div class="panel-card-head">
+                                <h3 class="section-heading sm">Upcoming EMIs</h3>
+                                <button type="button" class="text-link-btn" id="btn-widget-emi-open">View all</button>
+                            </div>
+                            <div id="widget-emi-body" class="widget-body"></div>
+                        </section>
+
+                        <section class="panel-card">
+                            <div class="panel-card-head">
+                                <h3 class="section-heading sm">Savings Goals</h3>
+                                <button type="button" class="text-link-btn" id="btn-widget-savings-open">Manage</button>
+                            </div>
+                            <div id="widget-savings-body" class="widget-body"></div>
+                        </section>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- VIEW 2: SAVINGS GOALS -->
+            <main id="view-savings" class="view hidden">
+                <div class="page-wrap">
+                    <div class="view-head">
+                        <div>
+                            <h1 class="page-title">Savings Goals</h1>
+                            <p class="page-sub">Track milestones &amp; monthly targets.</p>
                         </div>
+                        <button type="button" id="btn-add-goal" class="btn-primary btn-sm">+ Goal</button>
                     </div>
-                </div>
-            </div>
-        </main>
 
-        <!-- ═══════════════ VIEW: TRANSACTION FORM ═══════════════ -->
-        <main id="view-transaction-form" class="view hidden">
-            <div class="form-container">
-                <!-- Type Toggle -->
-                <div class="type-toggle">
-                    <button id="type-cash-in" class="type-btn" data-type="cashIn" type="button">Cash In</button>
-                    <button id="type-cash-out" class="type-btn active" data-type="cashOut" type="button">Cash Out</button>
-                </div>
+                    <section class="kpi-grid-2">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Total Saved</div>
+                            <div id="savings-total-saved" class="kpi-value emerald tabular">₹ 0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Target Total</div>
+                            <div id="savings-total-target" class="kpi-value tabular">₹ 0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Completion</div>
+                            <div id="savings-overall-pct" class="kpi-value tabular">0%</div>
+                            <div class="goal-progress-bar compact"><div id="savings-overall-bar" class="goal-progress-fill" style="width:0%"></div></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Monthly Plan</div>
+                            <div id="savings-monthly-plan" class="kpi-value tabular">₹ 0</div>
+                            <div class="muted-meta"><span id="savings-active-count">0</span> active goals</div>
+                        </div>
+                    </section>
 
-                <!-- Amount -->
-                <div class="form-amount-box">
-                    <span id="amount-label" class="amount-type-label cash-out-color">Cash Out</span>
-                    <input type="number" id="form-amount" class="amount-input" placeholder="0" step="0.01" min="0" inputmode="decimal" aria-label="Amount">
+                    <div id="savings-goals-grid" class="stack-list"></div>
                 </div>
+            </main>
 
-                <!-- Description + Camera -->
-                <div class="form-desc-row">
-                    <input type="text" id="form-description" class="desc-input" placeholder="Description / Note" aria-label="Description">
-                    <button id="btn-camera" class="camera-btn" type="button" aria-label="Attach photo">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2v11z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/></svg>
-                    </button>
-                    <input type="file" id="file-attachment" accept="image/*" capture="environment" class="sr-only">
-                </div>
-
-                <!-- Attachment Preview -->
-                <div id="attachment-preview" class="attachment-preview hidden">
-                    <img id="attachment-img" src="" alt="Attachment preview">
-                    <button id="btn-remove-attachment" class="remove-attachment-btn" type="button" aria-label="Remove attachment">✕</button>
-                </div>
-
-                <!-- Category -->
-                <div class="form-field">
-                    <label for="form-category">Category</label>
-                    <select id="form-category" class="form-select" aria-label="Category">
-                        <option value="">Select Category</option>
-                    </select>
-                </div>
-
-                <!-- Date & Time -->
-                <div class="form-datetime">
-                    <div class="form-field">
-                        <label for="form-date">Date</label>
-                        <input type="date" id="form-date" class="form-input" aria-label="Date">
+            <!-- VIEW 3: EMI & BILLS -->
+            <main id="view-emi" class="view hidden">
+                <div class="page-wrap">
+                    <div class="view-head">
+                        <div>
+                            <h1 class="page-title">EMIs &amp; Bills</h1>
+                            <p class="page-sub">Due reminders &amp; loan calculator.</p>
+                        </div>
+                        <button type="button" id="btn-add-emi" class="btn-primary btn-sm">+ Add EMI</button>
                     </div>
-                    <div class="form-field">
-                        <label for="form-time">Time</label>
-                        <input type="time" id="form-time" class="form-input" aria-label="Time">
-                    </div>
-                </div>
 
-                <!-- Account (readonly display) -->
-                <div class="form-field">
-                    <label>Account</label>
-                    <div id="form-account-name" class="form-static-field">Cash Book</div>
-                </div>
-
-                <!-- Save Button -->
-                <button id="btn-save-tx" class="btn-save" type="button">SAVE</button>
-            </div>
-        </main>
-
-        <!-- ═══════════════ VIEW: IMPORT ═══════════════ -->
-        <main id="view-import" class="view hidden">
-            <div class="import-container">
-
-                <!-- Progress Steps -->
-                <div class="import-progress-bar-track">
-                    <div class="import-progress-step active" id="prog-step-1">
-                        <div class="import-prog-dot">1</div>
-                        <span>File</span>
+                    <div class="segmented-control full inline-tabs" role="tablist">
+                        <button type="button" class="emi-tab-btn pill active" data-tab="tracker">My EMIs &amp; Bills</button>
+                        <button type="button" class="emi-tab-btn pill" data-tab="calculator">EMI Calculator</button>
                     </div>
-                    <div class="import-progress-connector"></div>
-                    <div class="import-progress-step" id="prog-step-2">
-                        <div class="import-prog-dot">2</div>
-                        <span>Map</span>
-                    </div>
-                    <div class="import-progress-connector"></div>
-                    <div class="import-progress-step" id="prog-step-3">
-                        <div class="import-prog-dot">3</div>
-                        <span>Preview</span>
-                    </div>
-                    <div class="import-progress-connector"></div>
-                    <div class="import-progress-step" id="prog-step-4">
-                        <div class="import-prog-dot">4</div>
-                        <span>Done</span>
-                    </div>
-                </div>
 
-                <!-- Progress Bar (loading) -->
-                <div id="import-progress-wrap" class="import-loading-wrap hidden">
-                    <div class="import-loading-track">
-                        <div id="import-progress-bar" class="import-loading-fill" style="width:0%"></div>
-                    </div>
-                    <div id="import-progress-label" class="import-loading-label"></div>
-                </div>
+                    <div id="emi-panel-tracker">
+                        <section class="kpi-grid-2">
+                            <div class="kpi-card">
+                                <div class="kpi-label">Monthly EMI</div>
+                                <div id="emi-stat-monthly" class="kpi-value tabular">₹ 0</div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">Remaining</div>
+                                <div id="emi-stat-remaining" class="kpi-value crimson tabular">₹ 0</div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">Paid This Mo</div>
+                                <div id="emi-stat-paid" class="kpi-value emerald tabular">₹ 0</div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">Next Due</div>
+                                <div id="emi-stat-next" class="kpi-value sm">None</div>
+                            </div>
+                        </section>
 
-                <!-- ── STEP 1: File Selection ── -->
-                <div id="import-step-1" class="import-step">
-                    <div id="import-drop-zone" class="import-drop-zone" role="button" tabindex="0" aria-label="Select Excel or CSV file">
-                        <div class="import-drop-icon">📂</div>
-                        <div class="import-drop-title">Select Bank Statement</div>
-                        <div class="import-drop-sub">XLSX · XLS · CSV</div>
-                        <div class="import-drop-hint">Click to browse or drag &amp; drop</div>
+                        <div id="emi-list" class="stack-list"></div>
                     </div>
-                    <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="sr-only" aria-label="Select Excel or CSV file">
 
-                    <div id="import-file-info" class="import-file-info hidden">
-                        <div class="import-file-meta">
-                            <span class="import-file-icon">📄</span>
-                            <div class="import-file-details">
-                                <div class="import-file-name" id="import-file-name"></div>
-                                <div class="import-file-sub">
-                                    <span id="import-file-size"></span> &bull;
-                                    <span id="import-sheet-count"></span> sheet(s)
+                    <div id="emi-panel-calculator" class="hidden">
+                        <section class="panel-card">
+                            <h2 class="section-heading">Loan Calculator</h2>
+                            <div class="calc-field">
+                                <div class="calc-field-top">
+                                    <label for="calc-principal">Loan Amount</label>
+                                    <span id="calc-principal-disp" class="tabular calc-highlight">₹ 5,00,000</span>
+                                </div>
+                                <input type="number" id="calc-principal" class="form-input tabular" value="500000" min="1000" step="1000">
+                                <input type="range" id="calc-principal-range" class="range-slider" value="500000" min="10000" max="5000000" step="10000">
+                            </div>
+
+                            <div class="calc-field">
+                                <div class="calc-field-top"><label for="calc-rate">Interest Rate (% p.a.)</label></div>
+                                <input type="number" id="calc-rate" class="form-input tabular" value="9.5" min="0" max="40" step="0.1">
+                                <input type="range" id="calc-rate-range" class="range-slider" value="9.5" min="0" max="30" step="0.1">
+                            </div>
+
+                            <div class="calc-field">
+                                <div class="calc-field-top">
+                                    <label for="calc-tenure">Tenure (<span id="calc-tenure-label">36 months</span>)</label>
+                                    <div class="mini-seg">
+                                        <button type="button" class="calc-unit-btn active" data-unit="months">Mo</button>
+                                        <button type="button" class="calc-unit-btn" data-unit="years">Yr</button>
+                                    </div>
+                                </div>
+                                <input type="number" id="calc-tenure" class="form-input tabular" value="36" min="1" max="360">
+                                <input type="range" id="calc-tenure-range" class="range-slider" value="36" min="1" max="360">
+                            </div>
+                        </section>
+
+                        <section class="panel-card mt-3 calc-result-card">
+                            <div class="calc-hero-num">
+                                <div class="kpi-label">Estimated Monthly EMI</div>
+                                <div id="calc-monthly-emi" class="calc-emi-big tabular">₹ 0</div>
+                            </div>
+                            <div class="calc-donut-wrap">
+                                <svg viewBox="0 0 140 140" width="128" height="128" class="donut-svg">
+                                    <circle cx="70" cy="70" r="52" fill="none" class="goal-ring-track" stroke-width="18"/>
+                                    <circle id="calc-donut-principal" cx="70" cy="70" r="52" fill="none" stroke="#0B2545" stroke-width="18" stroke-dasharray="163 327" transform="rotate(-90 70 70)"/>
+                                    <circle id="calc-donut-interest" cx="70" cy="70" r="52" fill="none" stroke="#059669" stroke-width="18" stroke-dasharray="163 327" transform="rotate(-90 70 70)"/>
+                                </svg>
+                                <div class="calc-legend">
+                                    <div class="calc-leg-row"><span class="cat-swatch" style="background:#0B2545"></span><span>Principal (<span id="calc-principal-pct">0%</span>)</span></div>
+                                    <div class="calc-leg-row"><span class="cat-swatch" style="background:#059669"></span><span>Interest (<span id="calc-interest-pct">0%</span>)</span></div>
                                 </div>
                             </div>
-                        </div>
-                        <div id="import-sheet-row" class="import-sheet-row hidden">
-                            <label class="import-label" for="import-sheet-select">Select Sheet</label>
-                            <select id="import-sheet-select" class="form-select"></select>
-                        </div>
-                    </div>
+                            <div class="calc-totals-row">
+                                <div><div class="stat-micro-label">Total Interest</div><div id="calc-total-interest" class="calc-sub-val emerald tabular">₹ 0</div></div>
+                                <div class="text-right"><div class="stat-micro-label">Total Payment</div><div id="calc-total-payment" class="calc-sub-val tabular">₹ 0</div></div>
+                            </div>
+                            <button type="button" id="btn-calc-save-emi" class="btn-primary full-width">Save to EMI Tracker</button>
+                        </section>
 
-                    <div id="import-step1-error" class="import-error hidden"></div>
-
-                    <button id="import-step1-next" class="btn-save" type="button" disabled>Next: Map Columns →</button>
-                </div>
-
-                <!-- ── STEP 2: Column Mapping ── -->
-                <div id="import-step-2" class="import-step hidden">
-                    <p class="import-section-label">Map your bank statement columns to Fibbl fields.</p>
-
-                    <div class="import-mapping-grid">
-                        <div class="import-map-row">
-                            <label class="import-map-label">📅 Date <span class="import-required">*</span></label>
-                            <select id="map-date" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row">
-                            <label class="import-map-label">📝 Description <span class="import-required">*</span></label>
-                            <select id="map-description" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row">
-                            <label class="import-map-label">🔴 Debit / Cash Out</label>
-                            <select id="map-debit" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row">
-                            <label class="import-map-label">🟢 Credit / Cash In</label>
-                            <select id="map-credit" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row" id="map-format-d-amount-row">
-                            <label class="import-map-label">💰 Amount (single col)</label>
-                            <select id="map-amount" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row" id="map-format-d-type-row">
-                            <label class="import-map-label">🔀 Type (Dr/Cr col)</label>
-                            <select id="map-type" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row">
-                            <label class="import-map-label">⚖️ Balance</label>
-                            <select id="map-balance" class="form-select"></select>
-                        </div>
-                        <div class="import-map-row">
-                            <label class="import-map-label">🏦 Import Into <span class="import-required">*</span></label>
-                            <select id="map-account" class="form-select"></select>
-                        </div>
-                    </div>
-
-                    <div id="import-step2-error" class="import-error hidden"></div>
-
-                    <div class="import-btn-row">
-                        <button id="import-step2-back" class="btn-secondary" type="button">← Back</button>
-                        <button id="import-step2-next" class="btn-primary" type="button">Preview →</button>
+                        <section class="panel-card mt-3">
+                            <h3 class="section-heading sm">First 12 Months</h3>
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <thead><tr><th>Month</th><th class="text-right">Principal</th><th class="text-right">Interest</th><th class="text-right">Balance</th></tr></thead>
+                                    <tbody id="calc-schedule-body"></tbody>
+                                </table>
+                            </div>
+                        </section>
                     </div>
                 </div>
+            </main>
 
-                <!-- ── STEP 3: Preview ── -->
-                <div id="import-step-3" class="import-step hidden">
-                    <div class="import-preview-stats">
-                        <div class="import-stat-item">
-                            <div class="import-stat-val" id="preview-stat-total">0</div>
-                            <div class="import-stat-label">Total</div>
+            <!-- VIEW 4: ANALYTICS & BUDGETS -->
+            <main id="view-analytics" class="view hidden">
+                <div class="page-wrap">
+                    <div class="view-head">
+                        <div>
+                            <h1 class="page-title">Insights &amp; Budgets</h1>
+                            <p class="page-sub">Trends, smart tips &amp; spending caps.</p>
                         </div>
-                        <div class="import-stat-item">
-                            <div class="import-stat-val ready-color" id="preview-stat-valid">0</div>
-                            <div class="import-stat-label">Valid</div>
+                        <button type="button" id="btn-add-budget" class="btn-primary btn-sm">+ Budget</button>
+                    </div>
+
+                    <div class="segmented-control full inline-tabs" role="tablist">
+                        <button type="button" class="an-period-btn pill active" data-period="month">Month</button>
+                        <button type="button" class="an-period-btn pill" data-period="quarter">3 Mo</button>
+                        <button type="button" class="an-period-btn pill" data-period="year">Year</button>
+                        <button type="button" class="an-period-btn pill" data-period="all">All</button>
+                    </div>
+
+                    <section class="kpi-grid-2">
+                        <div class="kpi-card"><div class="kpi-label">Income</div><div id="an-kpi-in" class="kpi-value emerald tabular">₹ 0</div></div>
+                        <div class="kpi-card"><div class="kpi-label">Expenses</div><div id="an-kpi-out" class="kpi-value crimson tabular">₹ 0</div></div>
+                        <div class="kpi-card"><div class="kpi-label">Net Flow</div><div id="an-kpi-net" class="kpi-value tabular">₹ 0</div></div>
+                        <div class="kpi-card"><div class="kpi-label">Savings Rate</div><div id="an-kpi-rate" class="kpi-value tabular">0%</div></div>
+                    </section>
+
+                    <section class="panel-card insight-card">
+                        <div class="panel-card-head"><h2 class="section-heading sm">Smart Financial Summary</h2></div>
+                        <div id="analytics-insights"></div>
+                    </section>
+
+                    <section class="panel-card mt-3">
+                        <div class="panel-card-head">
+                            <h2 class="section-heading sm">6-Month Cash Flow</h2>
+                            <div class="chart-legend-inline">
+                                <span><span class="cat-swatch inline" style="background:#059669"></span>In</span>
+                                <span><span class="cat-swatch inline" style="background:#DC2626"></span>Out</span>
+                            </div>
                         </div>
-                        <div class="import-stat-item">
-                            <div class="import-stat-val danger-color" id="preview-stat-invalid">0</div>
-                            <div class="import-stat-label">Invalid</div>
+                        <div id="analytics-bar-chart" class="chart-container"></div>
+                    </section>
+
+                    <section class="panel-card mt-3">
+                        <h2 class="section-heading sm">Expense Breakdown</h2>
+                        <div class="donut-breakdown-wrap">
+                            <div id="analytics-donut" class="donut-box"></div>
+                            <div id="analytics-cat-list" class="cat-rank-list"></div>
                         </div>
-                        <div class="import-stat-item">
-                            <div class="import-stat-val warn-color" id="preview-stat-dupes">0</div>
-                            <div class="import-stat-label">Duplicates</div>
+                    </section>
+
+                    <section class="panel-card mt-3">
+                        <div class="panel-card-head">
+                            <h2 class="section-heading sm">Monthly Budgets</h2>
+                            <span class="muted-meta">Alerts at 80% &amp; 100%</span>
                         </div>
-                        <div class="import-stat-item">
-                            <div class="import-stat-val primary-color" id="preview-stat-selected">0</div>
-                            <div class="import-stat-label">Selected</div>
+                        <div id="budget-list" class="budget-list"></div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- VIEW 5: TRANSACTION FORM -->
+            <main id="view-transaction-form" class="view hidden">
+                <div class="form-container">
+                    <div class="type-toggle">
+                        <button id="type-cash-in" class="type-btn" data-type="cashIn" type="button">Cash In</button>
+                        <button id="type-cash-out" class="type-btn active" data-type="cashOut" type="button">Cash Out</button>
+                    </div>
+
+                    <div class="form-amount-box">
+                        <span id="amount-label" class="amount-type-label cash-out-color">Cash Out</span>
+                        <input type="number" id="form-amount" class="amount-input tabular" placeholder="0" step="0.01" min="0" inputmode="decimal" aria-label="Amount">
+                    </div>
+
+                    <div class="form-desc-row">
+                        <input type="text" id="form-description" class="desc-input" placeholder="Description or note" aria-label="Description">
+                        <button id="btn-camera" class="camera-btn" type="button" aria-label="Attach receipt photo">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2v11z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </button>
+                        <input type="file" id="file-attachment" accept="image/*" capture="environment" class="sr-only">
+                    </div>
+
+                    <div id="attachment-preview" class="attachment-preview hidden">
+                        <img id="attachment-img" src="" alt="Receipt preview">
+                        <button id="btn-remove-attachment" class="remove-attachment-btn" type="button" aria-label="Remove attachment">×</button>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="form-category">Category</label>
+                        <select id="form-category" class="form-select" aria-label="Category"><option value="">Select Category</option></select>
+                    </div>
+
+                    <div class="form-datetime">
+                        <div class="form-field">
+                            <label for="form-date">Date</label>
+                            <input type="date" id="form-date" class="form-input">
+                        </div>
+                        <div class="form-field">
+                            <label for="form-time">Time</label>
+                            <input type="time" id="form-time" class="form-input">
                         </div>
                     </div>
 
-                    <div class="import-preview-controls">
-                        <button id="import-select-all" class="btn-outline-sm" type="button">Select All</button>
-                        <button id="import-deselect-all" class="btn-outline-sm" type="button">Deselect All</button>
+                    <div class="form-field">
+                        <label>Account</label>
+                        <div id="form-account-name" class="form-static-field">Cash Book</div>
                     </div>
 
-                    <div class="import-table-wrap">
-                        <table class="import-preview-table">
-                            <thead>
-                                <tr>
-                                    <th class="import-col-check"></th>
-                                    <th class="import-col-date">Date</th>
-                                    <th class="import-col-desc">Description</th>
-                                    <th class="import-col-in">Cash In</th>
-                                    <th class="import-col-out">Cash Out</th>
-                                    <th class="import-col-cat">Category</th>
-                                    <th class="import-col-status">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="import-preview-tbody">
-                            </tbody>
-                        </table>
+                    <button id="btn-save-tx" class="btn-save" type="button">Save Transaction</button>
+                </div>
+            </main>
+
+            <!-- VIEW 6: IMPORT & SMART STATEMENT CONVERTER -->
+            <main id="view-import" class="view hidden">
+                <div class="import-container">
+
+                    <div class="segmented-control full" role="tablist" aria-label="Import mode">
+                        <button type="button" class="import-mode-btn pill active" data-mode="converter">Smart Converter</button>
+                        <button type="button" class="import-mode-btn pill" data-mode="classic">Classic Excel</button>
                     </div>
 
-                    <div class="import-btn-row">
-                        <button id="import-step3-back" class="btn-secondary" type="button">← Back</button>
-                        <button id="import-btn-import" class="btn-primary import-btn-main" type="button" disabled>IMPORT SELECTED</button>
+                    <!-- MODE 1: SMART BANK STATEMENT CONVERTER (PDF / OCR / XLS / XLSX / CSV) -->
+                    <div id="import-mode-converter" class="conv-wrap">
+
+                        <section class="panel-card">
+                            <div class="panel-card-head">
+                                <h2 class="section-heading sm">Upload Bank Statement</h2>
+                                <span class="muted-meta">100% private</span>
+                            </div>
+                            <div id="conv-drop-zone" class="import-drop-zone compact" role="button" tabindex="0">
+                                <div class="empty-icon-circle accent">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                </div>
+                                <div class="import-drop-title">Tap to pick statement</div>
+                                <div class="import-drop-sub">PDF · XLSX · XLS · CSV</div>
+                                <div class="import-drop-hint">Auto-stops at bank legends &amp; verifies balance</div>
+                            </div>
+                            <input type="file" id="conv-file-input" accept=".pdf,.xls,.xlsx,.csv" class="sr-only">
+
+                            <div id="conv-file-info" class="conv-file-bar hidden">
+                                <div class="conv-file-meta">
+                                    <div id="conv-file-name" class="import-file-name truncate">statement.xlsx</div>
+                                    <div id="conv-file-size" class="import-file-sub">0 KB</div>
+                                </div>
+                                <div class="conv-file-actions">
+                                    <button type="button" id="conv-btn-remove" class="btn-outline-sm">Clear</button>
+                                    <button type="button" id="conv-btn-convert" class="btn-primary btn-sm">Analyze</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="panel-card">
+                            <div class="panel-card-head">
+                                <h3 class="section-heading sm">Test Samples</h3>
+                                <span class="muted-meta">1-tap demo</span>
+                            </div>
+                            <div id="conv-presets-grid" class="conv-presets-scroll"></div>
+                        </section>
+
+                        <div id="conv-processing" class="panel-card hidden">
+                            <div class="conv-prog-head">
+                                <span id="conv-progress-text">Reading statement...</span>
+                                <span id="conv-progress-pct" class="tabular">0%</span>
+                            </div>
+                            <div class="import-loading-track"><div id="conv-progress-bar" class="import-loading-fill" style="width:0%"></div></div>
+                        </div>
+
+                        <section id="conv-recovery" class="panel-card conv-recovery-card hidden">
+                            <h3 class="section-heading sm">Transaction table not detected</h3>
+                            <p class="muted-note">If this PDF is scanned or uses an unusual layout, try Browser OCR or map columns manually.</p>
+                            <div class="import-btn-row">
+                                <button type="button" id="conv-btn-ocr" class="btn-primary">Run OCR</button>
+                                <button type="button" id="conv-btn-manual-map" class="btn-secondary">Manual Map</button>
+                            </div>
+                        </section>
+
+                        <div id="conv-results" class="conv-results hidden">
+
+                            <section class="panel-card">
+                                <div class="panel-card-head">
+                                    <div id="conv-bank-badge" class="conv-bank-label">Generic Bank Statement</div>
+                                    <button type="button" id="conv-btn-edit-mapping" class="text-link-btn">Map cols</button>
+                                </div>
+                                <div class="conv-metrics-grid">
+                                    <div class="conv-metric"><strong id="conv-m-source" class="tabular">0</strong><span>Source</span></div>
+                                    <div class="conv-metric"><strong id="conv-m-detected" class="tabular">0</strong><span>Valid Rows</span></div>
+                                    <div class="conv-metric"><strong id="conv-m-ignored" class="tabular">0</strong><span>Skipped</span></div>
+                                    <div class="conv-metric"><strong id="conv-m-warnings" class="tabular amber">0</strong><span>Warn</span></div>
+                                    <div class="conv-metric"><strong id="conv-m-errors" class="tabular crimson">0</strong><span>Err</span></div>
+                                </div>
+                                <details class="conv-details">
+                                    <summary>Processing details</summary>
+                                    <div class="conv-dbg-row"><span>File Type</span><strong id="conv-dbg-type">—</strong></div>
+                                    <div class="conv-dbg-row"><span>Pages / Sheets</span><strong id="conv-dbg-pages" class="tabular">1</strong></div>
+                                    <div class="conv-dbg-row"><span>Legends Ignored</span><strong id="conv-dbg-legend">None</strong></div>
+                                </details>
+                            </section>
+
+                            <section class="panel-card">
+                                <div class="panel-card-head">
+                                    <h3 class="section-heading sm">Balance Verification</h3>
+                                    <span id="conv-v-status" class="conv-status valid">VERIFIED</span>
+                                </div>
+                                <div class="conv-val-grid">
+                                    <div class="conv-val-box"><span>Opening</span><strong id="conv-v-open" class="tabular">₹0.00</strong></div>
+                                    <div class="conv-val-box"><span>Credit (+)</span><strong id="conv-v-credit" class="tabular emerald">₹0.00</strong></div>
+                                    <div class="conv-val-box"><span>Debit (-)</span><strong id="conv-v-debit" class="tabular crimson">₹0.00</strong></div>
+                                    <div class="conv-val-box"><span>Expected</span><strong id="conv-v-exp" class="tabular">₹0.00</strong></div>
+                                    <div class="conv-val-box"><span>Actual</span><strong id="conv-v-act" class="tabular">₹0.00</strong></div>
+                                </div>
+                                <p id="conv-v-note" class="muted-note" style="margin:8px 0 0;"></p>
+                                <div id="conv-dup-banner" class="conv-dup-banner hidden">
+                                    Possible duplicates found: <strong id="conv-dup-count">0</strong>. Check flagged rows below.
+                                </div>
+                            </section>
+
+                            <section class="panel-card conv-actions-card">
+                                <div class="form-group">
+                                    <label for="conv-target-account">Import Directly Into Account</label>
+                                    <select id="conv-target-account" class="form-select"></select>
+                                </div>
+                                <button type="button" id="conv-btn-import-direct" class="btn-save">Import Directly to Cash Book</button>
+                                <button type="button" id="conv-btn-download-xlsx" class="btn-secondary full-width mt-3">Download Fibble Excel (.xlsx)</button>
+                                <div id="conv-filename-preview" class="muted-meta conv-filename"></div>
+                            </section>
+
+                            <section class="panel-card">
+                                <div class="panel-card-head">
+                                    <h3 class="section-heading sm">Review &amp; Edit Entries</h3>
+                                    <span id="conv-showing-count" class="muted-meta tabular">0 rows</span>
+                                </div>
+
+                                <div class="conv-filter-strip">
+                                    <button type="button" class="conv-filter-btn active" data-cfilter="all">All (0)</button>
+                                    <button type="button" class="conv-filter-btn" data-cfilter="valid">Valid (0)</button>
+                                    <button type="button" class="conv-filter-btn" data-cfilter="warning">Warn (0)</button>
+                                    <button type="button" class="conv-filter-btn" data-cfilter="error">Err (0)</button>
+                                    <button type="button" class="conv-filter-btn" data-cfilter="duplicate">Dup (0)</button>
+                                </div>
+
+                                <div class="inline-input-btn mb-3">
+                                    <input type="text" id="conv-search-input" class="form-input" placeholder="Search narration, amount, ref...">
+                                    <button type="button" id="conv-btn-add-row" class="btn-outline-sm">+ Row</button>
+                                    <button type="button" id="conv-btn-undo" class="btn-outline-sm hidden">Undo</button>
+                                </div>
+
+                                <div id="conv-cards-list" class="stack-list"></div>
+                            </section>
+
+                        </div>
+                    </div>
+
+                    <!-- MODE 2: CLASSIC 4-STEP EXCEL/CSV WIZARD -->
+                    <div id="import-mode-classic" class="hidden">
+                    <div class="import-progress-bar-track">
+                        <div class="import-progress-step active" id="prog-step-1"><div class="import-prog-dot">1</div><span>File</span></div>
+                        <div class="import-progress-connector"></div>
+                        <div class="import-progress-step" id="prog-step-2"><div class="import-prog-dot">2</div><span>Map</span></div>
+                        <div class="import-progress-connector"></div>
+                        <div class="import-progress-step" id="prog-step-3"><div class="import-prog-dot">3</div><span>Check</span></div>
+                        <div class="import-progress-connector"></div>
+                        <div class="import-progress-step" id="prog-step-4"><div class="import-prog-dot">4</div><span>Done</span></div>
+                    </div>
+
+                    <div id="import-progress-wrap" class="import-loading-wrap hidden">
+                        <div class="import-loading-track"><div id="import-progress-bar" class="import-loading-fill" style="width:0%"></div></div>
+                        <div id="import-progress-label" class="import-loading-label"></div>
+                    </div>
+
+                    <div id="import-step-1" class="import-step">
+                        <div id="import-drop-zone" class="import-drop-zone" role="button" tabindex="0">
+                            <div class="empty-icon-circle accent">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <div class="import-drop-title">Select Bank Statement</div>
+                            <div class="import-drop-sub">XLSX · XLS · CSV</div>
+                            <div class="import-drop-hint">Tap to pick file</div>
+                        </div>
+                        <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="sr-only">
+
+                        <div id="import-file-info" class="import-file-info hidden">
+                            <div class="import-file-name" id="import-file-name"></div>
+                            <div class="import-file-sub"><span id="import-file-size"></span> · <span id="import-sheet-count"></span> sheet(s)</div>
+                            <div id="import-sheet-row" class="import-sheet-row hidden">
+                                <label class="import-label" for="import-sheet-select">Select Sheet</label>
+                                <select id="import-sheet-select" class="form-select"></select>
+                            </div>
+                        </div>
+
+                        <div id="import-step1-error" class="import-error hidden"></div>
+                        <button id="import-step1-next" class="btn-save" type="button" disabled>Next: Map Columns</button>
+                    </div>
+
+                    <div id="import-step-2" class="import-step hidden">
+                        <p class="import-section-label">Match your bank statement columns to Fibbl fields.</p>
+                        <div class="import-mapping-grid">
+                            <div class="import-map-row"><label class="import-map-label">Date *</label><select id="map-date" class="form-select"></select></div>
+                            <div class="import-map-row"><label class="import-map-label">Description *</label><select id="map-description" class="form-select"></select></div>
+                            <div class="import-map-row"><label class="import-map-label">Debit / Cash Out</label><select id="map-debit" class="form-select"></select></div>
+                            <div class="import-map-row"><label class="import-map-label">Credit / Cash In</label><select id="map-credit" class="form-select"></select></div>
+                            <div class="import-map-row" id="map-format-d-amount-row"><label class="import-map-label">Amount (single col)</label><select id="map-amount" class="form-select"></select></div>
+                            <div class="import-map-row" id="map-format-d-type-row"><label class="import-map-label">Type (Dr/Cr col)</label><select id="map-type" class="form-select"></select></div>
+                            <div class="import-map-row"><label class="import-map-label">Balance</label><select id="map-balance" class="form-select"></select></div>
+                            <div class="import-map-row"><label class="import-map-label">Import Into *</label><select id="map-account" class="form-select"></select></div>
+                        </div>
+                        <div id="import-step2-error" class="import-error hidden"></div>
+                        <div class="import-btn-row">
+                            <button id="import-step2-back" class="btn-secondary" type="button">Back</button>
+                            <button id="import-step2-next" class="btn-primary" type="button">Preview</button>
+                        </div>
+                    </div>
+
+                    <div id="import-step-3" class="import-step hidden">
+                        <div class="import-preview-stats">
+                            <div class="import-stat-item"><div class="import-stat-val tabular" id="preview-stat-total">0</div><div class="import-stat-label">Total</div></div>
+                            <div class="import-stat-item"><div class="import-stat-val emerald tabular" id="preview-stat-valid">0</div><div class="import-stat-label">Valid</div></div>
+                            <div class="import-stat-item"><div class="import-stat-val crimson tabular" id="preview-stat-invalid">0</div><div class="import-stat-label">Invalid</div></div>
+                            <div class="import-stat-item"><div class="import-stat-val amber tabular" id="preview-stat-dupes">0</div><div class="import-stat-label">Dupes</div></div>
+                            <div class="import-stat-item"><div class="import-stat-val tabular" id="preview-stat-selected">0</div><div class="import-stat-label">Selected</div></div>
+                        </div>
+                        <div class="import-preview-controls">
+                            <button id="import-select-all" class="btn-outline-sm" type="button">Select All</button>
+                            <button id="import-deselect-all" class="btn-outline-sm" type="button">Clear</button>
+                        </div>
+                        <div class="import-table-wrap">
+                            <table class="import-preview-table">
+                                <thead><tr><th></th><th>Date</th><th>Description</th><th>In</th><th>Out</th><th>Cat</th><th>Status</th></tr></thead>
+                                <tbody id="import-preview-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div class="import-btn-row">
+                            <button id="import-step3-back" class="btn-secondary" type="button">Back</button>
+                            <button id="import-btn-import" class="btn-primary" type="button" disabled>Import Selected</button>
+                        </div>
+                    </div>
+
+                    <div id="import-step-4" class="import-step hidden">
+                        <div class="import-result-card">
+                            <div class="import-result-title">Import Complete</div>
+                            <div class="import-result-message" id="result-message"></div>
+                            <div class="import-result-stats">
+                                <div class="import-result-stat"><span class="import-result-num emerald tabular" id="result-imported">0</span><span class="import-result-lbl">Imported</span></div>
+                                <div class="import-result-stat"><span class="import-result-num tabular" id="result-skipped">0</span><span class="import-result-lbl">Skipped</span></div>
+                                <div class="import-result-stat"><span class="import-result-num crimson tabular" id="result-invalid">0</span><span class="import-result-lbl">Invalid</span></div>
+                                <div class="import-result-stat"><span class="import-result-num amber tabular" id="result-dupes">0</span><span class="import-result-lbl">Duplicates</span></div>
+                            </div>
+                        </div>
+                        <div class="import-btn-col">
+                            <button id="import-goto-cashbook" class="btn-save" type="button">Go to Cash Book</button>
+                            <button id="import-another" class="btn-secondary" type="button">Import Another File</button>
+                        </div>
+                    </div>
                     </div>
                 </div>
+            </main>
 
-                <!-- ── STEP 4: Result ── -->
-                <div id="import-step-4" class="import-step hidden">
-                    <div class="import-result-card">
-                        <div class="import-result-icon">✅</div>
-                        <div class="import-result-title">Import Complete</div>
-                        <div class="import-result-message" id="result-message"></div>
-                        <div class="import-result-stats">
-                            <div class="import-result-stat">
-                                <span class="import-result-num ready-color" id="result-imported">0</span>
-                                <span class="import-result-lbl">Imported</span>
+            <!-- VIEW 7: SETTINGS -->
+            <main id="view-settings" class="view hidden">
+                <div class="settings-container">
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Mobile Notifications</h3>
+                        <div class="settings-item">
+                            <div>
+                                <div class="settings-item-label">Phone Notification Alerts</div>
+                                <div id="settings-notif-status" class="settings-item-sub">Tap toggle to enable phone alerts</div>
                             </div>
-                            <div class="import-result-stat">
-                                <span class="import-result-num" id="result-skipped">0</span>
-                                <span class="import-result-lbl">Skipped</span>
-                            </div>
-                            <div class="import-result-stat">
-                                <span class="import-result-num danger-color" id="result-invalid">0</span>
-                                <span class="import-result-lbl">Invalid</span>
-                            </div>
-                            <div class="import-result-stat">
-                                <span class="import-result-num warn-color" id="result-dupes">0</span>
-                                <span class="import-result-lbl">Duplicates</span>
-                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-browser-alerts">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-item">
+                            <span class="settings-item-label">Low Balance Alert Below</span>
+                            <input type="number" id="settings-low-balance" class="settings-inline-input wide tabular" min="0" step="100" aria-label="Low balance threshold">
+                        </div>
+                        <button class="settings-item clickable" id="btn-test-notification" type="button">
+                            <span class="settings-item-label">Send Test Mobile Notification</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Appearance &amp; Categories</h3>
+                        <div class="settings-item">
+                            <span class="settings-item-label">Dark Mode</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-dark-mode">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-item">
+                            <span class="settings-item-label">Currency Symbol</span>
+                            <input type="text" id="settings-currency" class="settings-inline-input" maxlength="3" aria-label="Currency symbol">
+                        </div>
+                        <button class="settings-item clickable" id="btn-settings-categories" type="button">
+                            <span class="settings-item-label">Manage Categories</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                        <button class="settings-item clickable" id="btn-settings-budgets" type="button">
+                            <span class="settings-item-label">Monthly Budgets</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Data &amp; Backup</h3>
+                        <button class="settings-item clickable" id="btn-export-backup" type="button">
+                            <span class="settings-item-label">Export Full Backup (JSON)</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                        <button class="settings-item clickable" id="btn-import-backup" type="button">
+                            <span class="settings-item-label">Restore from Backup</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                        <button class="settings-item clickable danger" id="btn-delete-all" type="button">
+                            <span class="settings-item-label">Delete All Local Data</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">Google Drive</h3>
+                        <div id="gdrive-status" class="settings-item">
+                            <span class="settings-item-label gdrive-not-configured">Google Drive is not configured.</span>
+                        </div>
+                        <button class="settings-item clickable" id="btn-gdrive-backup" type="button">
+                            <span class="settings-item-label">Backup to Google Drive</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                        <button class="settings-item clickable" id="btn-gdrive-restore" type="button">
+                            <span class="settings-item-label">Restore from Google Drive</span>
+                            <span class="settings-arrow">›</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-section-title">About</h3>
+                        <div class="settings-item">
+                            <span class="settings-item-label">Fibbl Mobile Finance</span>
+                            <span class="settings-item-value">2.1</span>
                         </div>
                     </div>
-                    <div class="import-btn-col">
-                        <button id="import-goto-cashbook" class="btn-save" type="button">Go to Cash Book</button>
-                        <button id="import-another" class="btn-secondary" type="button">Import Another File</button>
-                    </div>
                 </div>
+                <input type="file" id="import-file-input" accept=".json" class="sr-only">
+            </main>
 
+        </div>
+        <!-- END #app-viewport -->
+
+        <!-- ─── PERMANENTLY LOCKED BOTTOM NAVIGATION BAR (never hides on scroll!) ─── -->
+        <nav class="bottom-nav" aria-label="Bottom navigation">
+            <div id="bottom-nav-indicator" class="bottom-nav-indicator" aria-hidden="true"></div>
+
+            <button type="button" class="bottom-nav-item active" data-view="transactions" aria-label="Cash Book">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                <span>Book</span>
+            </button>
+
+            <button type="button" class="bottom-nav-item" data-view="savings" aria-label="Savings Goals">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8S13.4 11.3 12 11.3s-2.5.8-2.5 1.8 1.1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/></svg>
+                <span>Goals</span>
+            </button>
+
+            <div class="bottom-nav-fab-slot">
+                <button type="button" id="btn-fab-quick" class="bottom-fab" aria-label="Quick add">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
             </div>
-        </main>
 
-        <!-- ═══════════════ VIEW: SETTINGS ═══════════════ -->
-        <main id="view-settings" class="view hidden">
-            <div class="settings-container">
-                <!-- Display -->
-                <div class="settings-section">
-                    <h3 class="settings-section-title">Display</h3>
-                    <div class="settings-item">
-                        <span class="settings-item-label">Dark Mode</span>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="toggle-dark-mode">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="settings-item">
-                        <span class="settings-item-label">Currency Symbol</span>
-                        <input type="text" id="settings-currency" class="settings-inline-input" maxlength="3">
-                    </div>
+            <button type="button" class="bottom-nav-item" data-view="emi" aria-label="EMIs and Bills">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                <span>EMI</span>
+            </button>
+
+            <button type="button" class="bottom-nav-item" data-view="analytics" aria-label="Insights">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                <span>Insights</span>
+            </button>
+        </nav>
+
+        <!-- ─── NEW UPDATE AVAILABLE BANNER ─── -->
+        <div id="app-update-banner" class="pwa-banner update-banner hidden" role="status" aria-live="polite">
+            <div class="pwa-banner-left">
+                <div class="brand-mark sm">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
                 </div>
-
-                <!-- Data & Backup -->
-                <div class="settings-section">
-                    <h3 class="settings-section-title">Data & Backup</h3>
-                    <button class="settings-item clickable" id="btn-export-backup" type="button">
-                        <span class="settings-item-label">Export Backup</span>
-                        <span class="settings-arrow">›</span>
-                    </button>
-                    <button class="settings-item clickable" id="btn-import-backup" type="button">
-                        <span class="settings-item-label">Import Backup</span>
-                        <span class="settings-arrow">›</span>
-                    </button>
-                    <button class="settings-item clickable danger" id="btn-delete-all" type="button">
-                        <span class="settings-item-label">Delete All Local Data</span>
-                        <span class="settings-arrow">›</span>
-                    </button>
-                </div>
-
-                <!-- Google Drive -->
-                <div class="settings-section">
-                    <h3 class="settings-section-title">Google Drive</h3>
-                    <div id="gdrive-status" class="settings-item">
-                        <span class="settings-item-label gdrive-not-configured">Google Drive is not configured.</span>
-                    </div>
-                    <button class="settings-item clickable" id="btn-gdrive-backup" type="button">
-                        <span class="settings-item-label">Backup to Google Drive</span>
-                        <span class="settings-arrow">›</span>
-                    </button>
-                    <button class="settings-item clickable" id="btn-gdrive-restore" type="button">
-                        <span class="settings-item-label">Restore from Google Drive</span>
-                        <span class="settings-arrow">›</span>
-                    </button>
-                </div>
-
-                <!-- About -->
-                <div class="settings-section">
-                    <h3 class="settings-section-title">About</h3>
-                    <div class="settings-item">
-                        <span class="settings-item-label">Version</span>
-                        <span class="settings-item-value">1.0.0</span>
-                    </div>
+                <div class="pwa-banner-text">
+                    <div class="pwa-banner-title">New Update Available</div>
+                    <div class="pwa-banner-sub">Tap Update to get the latest Fibbl</div>
                 </div>
             </div>
-            <input type="file" id="import-file-input" accept=".json" class="sr-only">
-        </main>
+            <div class="pwa-banner-actions">
+                <button id="btn-app-update" class="btn-primary btn-sm" type="button">Update</button>
+                <button id="btn-app-update-dismiss" class="icon-btn-sm" type="button" aria-label="Dismiss">×</button>
+            </div>
+        </div>
+
+        <!-- ─── PWA INSTALL BANNER ─── -->
+        <div id="pwa-install-banner" class="pwa-banner hidden" role="complementary">
+            <div class="pwa-banner-left">
+                <div class="brand-mark sm">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 19V5h12"/><path d="M5 12h9"/></svg>
+                </div>
+                <div class="pwa-banner-text">
+                    <div class="pwa-banner-title">Install Fibbl App</div>
+                    <div class="pwa-banner-sub">Home screen · Phone alerts</div>
+                </div>
+            </div>
+            <div class="pwa-banner-actions">
+                <button id="pwa-install-btn" class="btn-primary btn-sm" type="button">Install</button>
+                <button id="pwa-dismiss-btn" class="icon-btn-sm" type="button" aria-label="Dismiss">×</button>
+            </div>
+        </div>
+
+        <!-- ─── TOAST WITH OPTIONAL UNDO ─── -->
+        <div id="toast" class="toast hidden" role="status" aria-live="polite">
+            <span id="toast-msg"></span>
+            <button type="button" id="toast-action" class="toast-action-btn hidden">Undo</button>
+        </div>
 
     </div>
-    <!-- END #app -->
+    <!-- END .app-shell -->
 
-    <!-- ═══════════════ DIALOGS / MODALS ═══════════════ -->
+    <!-- ═══════════════ MOBILE SHEETS & DIALOGS ═══════════════ -->
 
-    <!-- Account Selector -->
-    <div id="dialog-accounts" class="dialog-overlay hidden" role="dialog" aria-label="Select Account">
-        <div class="dialog accounts-dialog">
+    <div id="ios-install-tip" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-modal="true">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <span class="dialog-title">Install Fibbl on iPhone</span>
+                <button id="ios-tip-close" class="icon-btn-sm" type="button">×</button>
+            </div>
+            <div class="ios-tip-steps">
+                <div class="ios-tip-step"><span class="ios-step-num">1</span><span>Tap <strong>Share</strong> in Safari</span></div>
+                <div class="ios-tip-step"><span class="ios-step-num">2</span><span>Tap <strong>Add to Home Screen</strong></span></div>
+                <div class="ios-tip-step"><span class="ios-step-num">3</span><span>Open Fibbl from Home Screen to receive mobile alerts</span></div>
+            </div>
+            <button id="ios-tip-done" class="btn-primary full-width" type="button">Got it</button>
+        </div>
+    </div>
+
+    <div id="dialog-quick-actions" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Quick Add">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="sheet-title">Quick Add</h3>
+            <div class="quick-grid">
+                <button type="button" class="quick-action-tile in" data-quick="cashIn">
+                    <span class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+                    <span class="qa-label">Cash In</span>
+                </button>
+                <button type="button" class="quick-action-tile out" data-quick="cashOut">
+                    <span class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg></span>
+                    <span class="qa-label">Cash Out</span>
+                </button>
+                <button type="button" class="quick-action-tile" data-quick="goal">
+                    <span class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/></svg></span>
+                    <span class="qa-label">New Goal</span>
+                </button>
+                <button type="button" class="quick-action-tile" data-quick="emi">
+                    <span class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+                    <span class="qa-label">Add EMI</span>
+                </button>
+            </div>
+            <button type="button" class="btn-secondary full-width" data-quick="import">Import Bank Statement (CSV / Excel)</button>
+        </div>
+    </div>
+
+    <div id="dialog-notifications" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Notifications">
+        <div class="bottom-sheet notif-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <span class="dialog-title">Notifications</span>
+                <div class="head-inline-actions">
+                    <button type="button" id="btn-notif-mark-all" class="dialog-action-btn">Mark read</button>
+                    <button type="button" id="btn-notif-clear" class="dialog-action-btn danger-text">Clear</button>
+                    <button type="button" id="btn-notif-close" class="icon-btn-sm" aria-label="Close">×</button>
+                </div>
+            </div>
+
+            <div id="notif-perm-banner" class="notif-perm-card">
+                <div id="notif-perm-text" class="notif-perm-text">Turn on mobile notifications for EMI due dates, budgets, and savings milestones.</div>
+                <button type="button" id="btn-enable-mobile-notif" class="btn-primary btn-sm">Enable Alerts</button>
+            </div>
+
+            <div class="segmented-control compact-seg">
+                <button type="button" class="notif-filter-btn pill active" data-nfilter="all">All</button>
+                <button type="button" class="notif-filter-btn pill" data-nfilter="unread">Unread</button>
+            </div>
+            <div id="notif-list" class="notif-list"></div>
+        </div>
+    </div>
+
+    <div id="dialog-categories" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Manage Categories">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <span class="dialog-title">Manage Categories</span>
+                <button type="button" id="btn-cat-close" class="icon-btn-sm" aria-label="Close">×</button>
+            </div>
+            <div class="segmented-control compact-seg">
+                <button type="button" class="cat-tab-btn pill active" data-ctype="cashOut">Expense</button>
+                <button type="button" class="cat-tab-btn pill" data-ctype="cashIn">Income</button>
+            </div>
+            <div class="inline-input-btn mb-3">
+                <input type="text" id="cat-new-input" class="form-input" placeholder="Add new category...">
+                <button type="button" id="btn-cat-add" class="btn-primary btn-sm">Add</button>
+            </div>
+            <div id="cat-manager-list" class="cat-mgr-list"></div>
+        </div>
+    </div>
+
+    <div id="dialog-goal-form" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Savings Goal Form">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <h3 id="goal-form-title" class="dialog-title">New Savings Goal</h3>
+                <button type="button" id="btn-goal-delete" class="dialog-action-btn danger-text hidden">Delete</button>
+            </div>
+            <div class="form-group">
+                <label for="goal-name-input">Goal Name</label>
+                <input type="text" id="goal-name-input" class="form-input" placeholder="e.g. Emergency Fund">
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="goal-target-input">Target</label>
+                    <input type="number" id="goal-target-input" class="form-input tabular" placeholder="50000" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="goal-saved-input">Already Saved</label>
+                    <input type="number" id="goal-saved-input" class="form-input tabular" placeholder="0" min="0">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="goal-date-input">Target Date</label>
+                    <input type="date" id="goal-date-input" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="goal-category-input">Category</label>
+                    <select id="goal-category-input" class="form-select">
+                        <option value="Emergency Fund">Emergency Fund</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Vehicle">Vehicle</option>
+                        <option value="Home">Home</option>
+                        <option value="Education">Education</option>
+                        <option value="Gadgets">Gadgets</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="goal-color-input">Color</label>
+                <select id="goal-color-input" class="form-select">
+                    <option value="#059669">Emerald</option>
+                    <option value="#0284C7">Ocean Blue</option>
+                    <option value="#7C3AED">Indigo</option>
+                    <option value="#D97706">Amber</option>
+                    <option value="#DC2626">Crimson</option>
+                    <option value="#0D9488">Teal</option>
+                </select>
+            </div>
+            <div class="dialog-buttons">
+                <button id="btn-goal-cancel" class="btn-secondary" type="button">Cancel</button>
+                <button id="btn-goal-save" class="btn-primary" type="button">Save Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-goal-fund" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Update Goal Funds">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <h3 id="fund-dialog-title" class="dialog-title">Add Money</h3>
+            <p id="fund-goal-name" class="muted-note"></p>
+            <div class="form-group">
+                <label for="fund-amount-input">Amount</label>
+                <input type="number" id="fund-amount-input" class="form-input tabular" placeholder="0" min="1" step="0.01">
+            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="fund-log-tx" checked>
+                <span id="fund-log-tx-label">Also record as Cash Out in Cash Book</span>
+            </label>
+            <div class="dialog-buttons">
+                <button id="btn-fund-cancel" class="btn-secondary" type="button">Cancel</button>
+                <button id="btn-fund-save" class="btn-primary" type="button">Add Funds</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-emi-form" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="EMI Form">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <h3 id="emi-form-title" class="dialog-title">Add EMI / Bill</h3>
+                <button type="button" id="btn-emi-delete" class="dialog-action-btn danger-text hidden">Delete</button>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label for="emi-name-input">Name</label><input type="text" id="emi-name-input" class="form-input" placeholder="Car Loan"></div>
+                <div class="form-group"><label for="emi-lender-input">Lender</label><input type="text" id="emi-lender-input" class="form-input" placeholder="HDFC"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label for="emi-principal-input">Principal</label><input type="number" id="emi-principal-input" class="form-input tabular" placeholder="300000"></div>
+                <div class="form-group"><label for="emi-rate-input">Interest %</label><input type="number" id="emi-rate-input" class="form-input tabular" placeholder="9.5" step="0.1"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label for="emi-tenure-input">Months</label><input type="number" id="emi-tenure-input" class="form-input tabular" value="12" min="1"></div>
+                <div class="form-group"><label for="emi-paid-input">Paid Mo</label><input type="number" id="emi-paid-input" class="form-input tabular" value="0" min="0"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="emi-amount-input">Monthly EMI</label>
+                    <div class="inline-input-btn">
+                        <input type="number" id="emi-amount-input" class="form-input tabular" placeholder="0">
+                        <button type="button" id="btn-emi-autocalc" class="btn-outline-sm">Calc</button>
+                    </div>
+                </div>
+                <div class="form-group"><label for="emi-dueday-input">Due Day</label><input type="number" id="emi-dueday-input" class="form-input tabular" value="5" min="1" max="31"></div>
+            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="emi-notify-input" checked>
+                <span>Send mobile reminder 5 days before due date</span>
+            </label>
+            <div class="dialog-buttons">
+                <button id="btn-emi-cancel" class="btn-secondary" type="button">Cancel</button>
+                <button id="btn-emi-save" class="btn-primary" type="button">Save EMI</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-budget-form" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Set Monthly Budget">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="dialog-title">Set Monthly Budget</h3>
+            <div class="form-group"><label for="budget-category-select">Expense Category</label><select id="budget-category-select" class="form-select"></select></div>
+            <div class="form-group"><label for="budget-limit-input">Monthly Limit</label><input type="number" id="budget-limit-input" class="form-input tabular" placeholder="5000" min="1"></div>
+            <div class="dialog-buttons">
+                <button id="btn-budget-cancel" class="btn-secondary" type="button">Cancel</button>
+                <button id="btn-budget-save" class="btn-primary" type="button">Save Limit</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-accounts" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Select Account">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
             <div class="dialog-head">
                 <span class="dialog-title">Accounts</span>
                 <button id="btn-edit-accounts" class="dialog-action-btn" type="button">Edit</button>
             </div>
-            <div id="account-list" class="account-list" role="listbox">
-                <!-- Populated by accounts.js -->
-            </div>
+            <div id="account-list" class="account-list" role="listbox"></div>
             <button id="btn-add-account" class="btn-add-account" type="button">+ Add Account</button>
         </div>
     </div>
 
-    <!-- Account Form (Add/Edit) -->
-    <div id="dialog-account-form" class="dialog-overlay hidden" role="dialog" aria-label="Account Form">
-        <div class="dialog account-form-dialog">
+    <div id="dialog-account-form" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Account Form">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
             <h3 id="account-form-title" class="dialog-title">Add Account</h3>
-            <div class="form-group">
-                <label for="account-name-input">Account Name</label>
-                <input type="text" id="account-name-input" class="form-input" placeholder="Enter account name">
-            </div>
-            <div class="form-group">
-                <label for="account-balance-input">Opening Balance</label>
-                <input type="number" id="account-balance-input" class="form-input" placeholder="0" step="0.01">
-            </div>
+            <div class="form-group"><label for="account-name-input">Account Name</label><input type="text" id="account-name-input" class="form-input" placeholder="Enter account name"></div>
+            <div class="form-group"><label for="account-balance-input">Opening Balance</label><input type="number" id="account-balance-input" class="form-input tabular" placeholder="0" step="0.01"></div>
             <div class="dialog-buttons">
                 <button id="btn-account-cancel" class="btn-secondary" type="button">Cancel</button>
                 <button id="btn-account-save" class="btn-primary" type="button">Save</button>
@@ -601,143 +1149,158 @@
         </div>
     </div>
 
-    <!-- Filter / Sort Menu -->
-    <div id="dialog-filter" class="dialog-overlay hidden" role="dialog" aria-label="Filter and Sort">
-        <div class="dialog filter-dialog">
+    <div id="dialog-filter" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="More Options">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
             <ul class="filter-menu" role="menu">
-                <li class="filter-menu-item filter-menu-item--share" data-action="share-app" role="menuitem" tabindex="0">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-right:6px"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share App
-                </li>
-                <li class="filter-menu-item filter-menu-item--install" data-action="install-app" role="menuitem" tabindex="0">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-right:6px"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install App
-                </li>
-                <li class="filter-menu-divider"></li>
                 <li class="filter-menu-item" data-action="keyword-search" role="menuitem" tabindex="0">Keyword Search</li>
-                <li class="filter-menu-divider"></li>
-                <li class="filter-menu-item" data-action="filter-all" role="menuitem" tabindex="0">All</li>
-                <li class="filter-menu-item" data-action="filter-daily" role="menuitem" tabindex="0">Daily</li>
-                <li class="filter-menu-item" data-action="filter-weekly" role="menuitem" tabindex="0">Weekly</li>
-                <li class="filter-menu-item" data-action="filter-monthly" role="menuitem" tabindex="0">Monthly</li>
-                <li class="filter-menu-item" data-action="filter-yearly" role="menuitem" tabindex="0">Yearly</li>
-                <li class="filter-menu-divider"></li>
-                <li class="filter-menu-item" data-action="filter-date" role="menuitem" tabindex="0">Date</li>
+                <li class="filter-menu-item" data-action="filter-date" role="menuitem" tabindex="0">Filter by Date</li>
                 <li class="filter-menu-item" data-action="filter-date-range" role="menuitem" tabindex="0">Select Date Range</li>
                 <li class="filter-menu-divider"></li>
-                <li class="filter-menu-item" data-action="report" role="menuitem" tabindex="0">Report</li>
+                <li class="filter-menu-item" data-action="report" role="menuitem" tabindex="0">Export PDF / Excel Report</li>
+                <li class="filter-menu-item" data-action="sort-desc" role="menuitem" tabindex="0">Sort: Newest First</li>
+                <li class="filter-menu-item" data-action="sort-asc" role="menuitem" tabindex="0">Sort: Oldest First</li>
                 <li class="filter-menu-divider"></li>
-                <li class="filter-menu-item" data-action="sort-asc" role="menuitem" tabindex="0">Date Ascending</li>
-                <li class="filter-menu-item" data-action="sort-desc" role="menuitem" tabindex="0">Date Descending</li>
+                <li class="filter-menu-item" data-action="share-app" role="menuitem" tabindex="0">Share App</li>
+                <li class="filter-menu-item" data-action="install-app" role="menuitem" tabindex="0">Install App</li>
             </ul>
         </div>
     </div>
 
-    <!-- Search -->
-    <div id="dialog-search" class="dialog-overlay hidden" role="dialog" aria-label="Search">
-        <div class="dialog search-dialog">
+    <div id="dialog-search" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Search">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
             <div class="search-bar">
-                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <input type="text" id="search-input" class="search-input" placeholder="Search transactions..." autofocus>
-                <button id="btn-search-clear" class="search-clear-btn" type="button" aria-label="Clear search">✕</button>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="text" id="search-input" class="search-input" placeholder="Search notes or categories..." autofocus>
+                <button id="btn-search-clear" class="icon-btn-sm" type="button">×</button>
             </div>
         </div>
     </div>
 
-    <!-- Report Dialog -->
-    <div id="dialog-report" class="dialog-overlay hidden" role="dialog" aria-label="Generate Report">
-        <div class="dialog report-dialog">
+    <div id="dialog-report" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Report">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="dialog-title">Generate Report</h3>
             <div class="report-toggle">
-                <button id="report-all-btn" class="report-tab active" type="button">All</button>
-                <button id="report-range-btn" class="report-tab" type="button">Select Date Range</button>
+                <button id="report-all-btn" class="report-tab active" type="button">Current Filter</button>
+                <button id="report-range-btn" class="report-tab" type="button">Date Range</button>
             </div>
             <div id="report-dates" class="report-dates hidden">
-                <div class="report-date-field">
-                    <label>Start Date</label>
-                    <div class="date-input-wrap">
-                        <span class="date-icon">📅</span>
-                        <input type="date" id="report-start-date" class="form-input">
-                    </div>
-                </div>
-                <div class="report-date-field">
-                    <label>End Date</label>
-                    <div class="date-input-wrap">
-                        <span class="date-icon">📅</span>
-                        <input type="date" id="report-end-date" class="form-input">
-                    </div>
+                <div class="form-row-2">
+                    <div class="form-group"><label for="report-start-date">Start</label><input type="date" id="report-start-date" class="form-input"></div>
+                    <div class="form-group"><label for="report-end-date">End</label><input type="date" id="report-end-date" class="form-input"></div>
                 </div>
             </div>
             <div class="report-format">
-                <label class="radio-option">
-                    <input type="radio" name="report-format" value="pdf" checked>
-                    <span class="radio-label-text pdf-color">PDF</span>
-                </label>
-                <label class="radio-option">
-                    <input type="radio" name="report-format" value="excel">
-                    <span class="radio-label-text excel-color">EXCEL</span>
-                </label>
+                <label class="radio-option"><input type="radio" name="report-format" value="pdf" checked><span>PDF Report</span></label>
+                <label class="radio-option"><input type="radio" name="report-format" value="excel"><span>Excel (.xls)</span></label>
             </div>
-            <button id="btn-report-ok" class="btn-primary full-width" type="button">OK</button>
+            <button id="btn-report-ok" class="btn-primary full-width" type="button">Generate</button>
         </div>
     </div>
 
-    <!-- Date Picker (for single date filter) -->
-    <div id="dialog-date-picker" class="dialog-overlay hidden" role="dialog" aria-label="Select Date">
-        <div class="dialog compact-dialog">
+    <div id="dialog-date-picker" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Select Date">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
             <h3 class="dialog-title">Select Date</h3>
             <input type="date" id="filter-date-input" class="form-input">
             <div class="dialog-buttons">
                 <button id="btn-date-cancel" class="btn-secondary" type="button">Cancel</button>
-                <button id="btn-date-ok" class="btn-primary" type="button">OK</button>
+                <button id="btn-date-ok" class="btn-primary" type="button">Apply</button>
             </div>
         </div>
     </div>
 
-    <!-- Date Range Picker (for date range filter) -->
-    <div id="dialog-date-range" class="dialog-overlay hidden" role="dialog" aria-label="Select Date Range">
-        <div class="dialog compact-dialog">
+    <div id="dialog-date-range" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Select Date Range">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
             <h3 class="dialog-title">Select Date Range</h3>
-            <div class="form-group">
-                <label for="range-start-date">Start Date</label>
-                <input type="date" id="range-start-date" class="form-input">
-            </div>
-            <div class="form-group">
-                <label for="range-end-date">End Date</label>
-                <input type="date" id="range-end-date" class="form-input">
+            <div class="form-row-2">
+                <div class="form-group"><label for="range-start-date">Start</label><input type="date" id="range-start-date" class="form-input"></div>
+                <div class="form-group"><label for="range-end-date">End</label><input type="date" id="range-end-date" class="form-input"></div>
             </div>
             <div class="dialog-buttons">
                 <button id="btn-range-cancel" class="btn-secondary" type="button">Cancel</button>
-                <button id="btn-range-ok" class="btn-primary" type="button">OK</button>
+                <button id="btn-range-ok" class="btn-primary" type="button">Apply</button>
             </div>
         </div>
     </div>
 
-    <!-- Confirm Dialog -->
+    <div id="dialog-conv-mapping" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Manual Column Mapping">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="dialog-title mb-3">Manual Column Mapping</h3>
+            <div class="form-row-2">
+                <div class="form-group"><label for="conv-map-date">Date *</label><select id="conv-map-date" class="form-select"></select></div>
+                <div class="form-group"><label for="conv-map-desc">Description *</label><select id="conv-map-desc" class="form-select"></select></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label for="conv-map-debit">Debit</label><select id="conv-map-debit" class="form-select"></select></div>
+                <div class="form-group"><label for="conv-map-credit">Credit</label><select id="conv-map-credit" class="form-select"></select></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label for="conv-map-amount">Amount (single)</label><select id="conv-map-amount" class="form-select"></select></div>
+                <div class="form-group"><label for="conv-map-type">Type (Dr/Cr)</label><select id="conv-map-type" class="form-select"></select></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label for="conv-map-ref">Ref / Cheque</label><select id="conv-map-ref" class="form-select"></select></div>
+                <div class="form-group"><label for="conv-map-balance">Balance</label><select id="conv-map-balance" class="form-select"></select></div>
+            </div>
+            <div class="dialog-buttons">
+                <button id="conv-map-cancel" class="btn-secondary" type="button">Cancel</button>
+                <button id="conv-map-apply" class="btn-primary" type="button">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-conv-detail" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-label="Row Diagnostics">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <h3 class="dialog-title">Row Inspection</h3>
+                <button id="conv-detail-close" class="icon-btn-sm" type="button" aria-label="Close">×</button>
+            </div>
+            <div id="conv-detail-body"></div>
+        </div>
+    </div>
+
     <div id="dialog-confirm" class="dialog-overlay hidden" role="alertdialog" aria-label="Confirmation">
-        <div class="dialog confirm-dialog">
+        <div class="dialog compact-dialog">
             <p id="confirm-message" class="confirm-text">Are you sure?</p>
             <div class="dialog-buttons">
                 <button id="btn-confirm-cancel" class="btn-secondary" type="button">Cancel</button>
-                <button id="btn-confirm-ok" class="btn-primary" type="button">OK</button>
+                <button id="btn-confirm-ok" class="btn-primary" type="button">Confirm</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-
-    <!-- ═══════════════ SCRIPTS ═══════════════ -->
     <script src="assets/vendor/xlsx/xlsx.full.min.js"></script>
     <script src="config.js"></script>
     <script src="assets/js/db.js"></script>
     <script src="assets/js/repository.js"></script>
+    <script src="assets/js/notifications.js"></script>
     <script src="assets/js/transactions.js"></script>
     <script src="assets/js/transaction-form.js"></script>
     <script src="assets/js/accounts.js"></script>
+    <script src="assets/js/savings.js"></script>
+    <script src="assets/js/emi.js"></script>
+    <script src="assets/js/analytics.js"></script>
     <script src="assets/js/reports.js"></script>
     <script src="assets/js/backup.js"></script>
     <script src="assets/js/settings.js"></script>
     <script src="assets/js/googleDrive.js"></script>
     <script src="assets/js/excelImporter.js"></script>
     <script src="assets/js/import.js"></script>
+    <script src="assets/js/converter/bank-detector.js"></script>
+    <script src="assets/js/converter/normalizer.js"></script>
+    <script src="assets/js/converter/validator.js"></script>
+    <script src="assets/js/converter/excel-parser.js"></script>
+    <script src="assets/js/converter/pdf-parser.js"></script>
+    <script src="assets/js/converter/ocr-parser.js"></script>
+    <script src="assets/js/converter/excel-generator.js"></script>
+    <script src="assets/js/converter/sample-data.js"></script>
+    <script src="assets/js/statement-converter.js"></script>
     <script src="assets/js/app.js"></script>
 </body>
 </html>

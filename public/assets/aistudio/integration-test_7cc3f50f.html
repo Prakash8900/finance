@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Integration & UI Test Suite</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="src/bank-detector.js"></script>
+  <script src="src/normalizer.js"></script>
+  <script src="src/validator.js"></script>
+  <script src="src/excel-generator.js"></script>
+  <script src="src/sample-data.js"></script>
+</head>
+<body>
+  <!-- Container where index.html components exist -->
+  <div id="test-output"></div>
+
+  <script>
+    const log = [];
+    function assert(desc, condition) {
+      log.push({ desc, pass: Boolean(condition) });
+    }
+
+    // Test 1: Load CSB Preset
+    const csbData = SampleData.loadPreset('csb-sample');
+    assert('CSB preset loads 8 rows', csbData.preset.rows.length === 8);
+    assert('CSB preset is recognized as CSB Bank', csbData.bankInfo.name === 'CSB Bank');
+    assert('CSB preset balance verifies', csbData.validationReport.isBalanceVerified === true);
+
+    // Test 2: Load ICICI Preset (CSV format)
+    const iciciData = SampleData.loadPreset('icici-sample');
+    assert('ICICI preset loads 5 rows', iciciData.preset.rows.length === 5);
+    assert('ICICI preset detects Ref/Cheque numbers', iciciData.validationReport.transactions[0].refNo === 'CHQ92019');
+
+    // Test 3: Load HDFC Preset (Single amount + Dr/Cr format)
+    const hdfcData = SampleData.loadPreset('hdfc-single-amount');
+    assert('HDFC single amount classifies Debit/Credit properly', hdfcData.validationReport.transactions[0].type === 'Credit' && hdfcData.validationReport.transactions[1].type === 'Debit');
+
+    // Test 4: Duplicate Detection Preset
+    const dupData = SampleData.loadPreset('duplicate-test');
+    assert('Duplicate detection flags exactly 2 duplicates', dupData.validationReport.duplicateCount === 2);
+
+    // Test 5: Dynamic Row Balance Recalculation on Type change
+    const txList = JSON.parse(JSON.stringify(csbData.validationReport.transactions));
+    // Edit row 1: Change from Debit 450 to Credit 450
+    txList[1].type = 'Credit';
+    txList[1].credit = txList[1].amount;
+    txList[1].debit = 0;
+    const reval = Validator.validateTransactions(txList);
+    assert('Revalidation updates totalCredit and totalDebit', reval.totalCredit > csbData.validationReport.totalCredit);
+
+    // Test 6: Filename formatting
+    const fnCSB = ExcelGenerator.generateFilename('CSB Bank', csbData.validationReport.transactions);
+    assert('Filename format matches CSB_29-06-2026_Fibble_Data_Entry.xlsx', fnCSB.startsWith('CSB_') && fnCSB.endsWith('_Fibble_Data_Entry.xlsx'));
+
+    const fnGeneric = ExcelGenerator.generateFilename('Generic Bank Statement', csbData.validationReport.transactions);
+    assert('Generic bank produces BankStatement_29-06-2026_Fibble_Data_Entry.xlsx', fnGeneric.startsWith('BankStatement_'));
+
+    // Render output
+    const html = '<h1>Integration Test Results</h1><ul>' + log.map(l => `<li style="color:${l.pass ? 'green' : 'red'}">${l.pass ? 'PASS' : 'FAIL'}: ${l.desc}</li>`).join('') + '</ul>';
+    document.getElementById('test-output').innerHTML = html;
+  </script>
+</body>
+</html>

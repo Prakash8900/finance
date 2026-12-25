@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Test Suite</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="src/bank-detector.js"></script>
+  <script src="src/normalizer.js"></script>
+  <script src="src/validator.js"></script>
+  <script src="src/excel-generator.js"></script>
+  <script src="src/sample-data.js"></script>
+</head>
+<body>
+  <div id="test-results">Running tests...</div>
+  <script>
+    const results = [];
+    function assert(desc, condition) {
+      results.push({ desc, pass: Boolean(condition) });
+    }
+
+    try {
+      // Test 1: Bank Detector
+      const csbDetect = BankDetector.detectBank('Catholic Syrian Bank Ltd Account Statement', 'CSB_statement.xlsx');
+      assert('Bank Detector detects CSB Bank', csbDetect.id === 'CSB' && csbDetect.name === 'CSB Bank');
+
+      const iciciDetect = BankDetector.detectBank('ICICI Bank statement', 'statement.csv');
+      assert('Bank Detector detects ICICI Bank', iciciDetect.id === 'ICICI');
+
+      const genericDetect = BankDetector.detectBank('Unknown Bank Statement', 'file.pdf');
+      assert('Bank Detector falls back to Generic', genericDetect.id === 'GENERIC');
+
+      // Test 2: Column Detector
+      const colDetect = BankDetector.detectColumns(['Txn Date', 'Narration', 'Chq No', 'Withdrawal (INR)', 'Deposit (INR)', 'Balance (INR)']);
+      assert('Column detector finds date', colDetect.mapping.date && colDetect.mapping.date.index === 0);
+      assert('Column detector finds description', colDetect.mapping.description && colDetect.mapping.description.index === 1);
+      assert('Column detector finds debit', colDetect.mapping.debit && colDetect.mapping.debit.index === 3);
+      assert('Column detector finds credit', colDetect.mapping.credit && colDetect.mapping.credit.index === 4);
+      assert('Column detector finds balance', colDetect.mapping.balance && colDetect.mapping.balance.index === 5);
+
+      // Test 3: Date Normalization
+      assert('Date 29-Jun-2026 normalizes to 29-06-2026', Normalizer.normalizeDate('29-Jun-2026').formatted === '29-06-2026');
+      assert('Date 29/06/2026 normalizes to 29-06-2026', Normalizer.normalizeDate('29/06/2026').formatted === '29-06-2026');
+      assert('Date 2026-06-29 normalizes to 29-06-2026', Normalizer.normalizeDate('2026-06-29').formatted === '29-06-2026');
+
+      // Test 4: Amount & Number Parsing
+      assert('Indian number 1,50,000.50 parses to 150000.5', Normalizer.parseAmount('1,50,000.50').value === 150000.5);
+      assert('Currency symbol ₹450.00 parses to 450', Normalizer.parseAmount('₹450.00').value === 450);
+      assert('Negative -500 parses as Dr', Normalizer.parseAmount('-500.00').isDr === true);
+
+      // Test 5: Debit/Credit Classification
+      const dcSeparateDebit = Normalizer.classifyDebitCredit({ Debit: '500.00', Credit: '' }, { debit: { header: 'Debit' }, credit: { header: 'Credit' } });
+      assert('Separate Debit col sets Type=Debit and Amount=500', dcSeparateDebit.type === 'Debit' && dcSeparateDebit.amount === 500 && dcSeparateDebit.debit === 500 && dcSeparateDebit.credit === 0);
+
+      const dcSeparateCredit = Normalizer.classifyDebitCredit({ Debit: '', Credit: '1000.00' }, { debit: { header: 'Debit' }, credit: { header: 'Credit' } });
+      assert('Separate Credit col sets Type=Credit and Amount=1000', dcSeparateCredit.type === 'Credit' && dcSeparateCredit.amount === 1000 && dcSeparateCredit.debit === 0 && dcSeparateCredit.credit === 1000);
+
+      // Test 6: Validator Engine (Prompt scenario: 0 + 1000 - 500 + 250 - 100 = 650)
+      const sampleResult = SampleData.loadPreset('prompt-test');
+      const valReport = sampleResult.validationReport;
+      assert('Sample prompt test has 4 transactions', valReport.totalCount === 4);
+      assert('Sample prompt test is balance verified', valReport.isBalanceVerified === true);
+      assert('Sample prompt test expected closing is 650', valReport.expectedClosingBalance === 650);
+
+      // Test 7: Mismatch test
+      const mismatchResult = SampleData.loadPreset('balance-mismatch-demo');
+      assert('Balance mismatch demo flags warnings', mismatchResult.validationReport.warningCount > 0);
+
+      // Test 8: Excel Generator Workbook Creation
+      const wb = ExcelGenerator.createWorkbook(sampleResult.validationReport.transactions);
+      assert('Workbook contains sheet "Fibble Entry"', wb.SheetNames.includes('Fibble Entry'));
+      const ws = wb.Sheets['Fibble Entry'];
+      assert('Header index exists in cell A1', ws['A1'] && ws['A1'].v === 'index');
+      assert('Header Date exists in cell B1', ws['B1'] && ws['B1'].v === 'Date');
+      assert('Header Type exists in cell C1', ws['C1'] && ws['C1'].v === 'Type');
+      assert('Header Amount exists in cell D1', ws['D1'] && ws['D1'].v === 'Amount');
+      assert('Header Description exists in cell E1', ws['E1'] && ws['E1'].v === 'Description');
+      assert('Header Ref/Cheque No. exists in cell F1', ws['F1'] && ws['F1'].v === 'Ref/Cheque No.');
+      assert('Header Debit exists in cell G1', ws['G1'] && ws['G1'].v === 'Debit');
+      assert('Header Credit exists in cell H1', ws['H1'] && ws['H1'].v === 'Credit');
+      assert('Header Balance exists in cell I1', ws['I1'] && ws['I1'].v === 'Balance');
+
+    } catch (e) {
+      results.push({ desc: 'Execution Error: ' + e.message, pass: false });
+    }
+
+    const html = '<h1>Test Summary</h1><ul>' + results.map(r => `<li style="color:${r.pass ? 'green' : 'red'}">${r.pass ? 'PASS' : 'FAIL'}: ${r.desc}</li>`).join('') + '</ul>';
+    document.getElementById('test-results').innerHTML = html;
+    console.log(JSON.stringify(results));
+  </script>
+</body>
+</html>

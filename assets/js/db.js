@@ -52,6 +52,44 @@ const DB = (() => {
                 if (!database.objectStoreNames.contains('settings')) {
                     database.createObjectStore('settings', { keyPath: 'key' });
                 }
+
+                // Savings Goals store (v2)
+                if (!database.objectStoreNames.contains('savingsGoals')) {
+                    const store = database.createObjectStore('savingsGoals', {
+                        keyPath: 'id',
+                        autoIncrement: true
+                    });
+                    store.createIndex('targetDate', 'targetDate', { unique: false });
+                }
+
+                // EMIs & Recurring Bills store (v2)
+                if (!database.objectStoreNames.contains('emis')) {
+                    const store = database.createObjectStore('emis', {
+                        keyPath: 'id',
+                        autoIncrement: true
+                    });
+                    store.createIndex('dueDay', 'dueDay', { unique: false });
+                }
+
+                // Category Budgets store (v2)
+                if (!database.objectStoreNames.contains('budgets')) {
+                    const store = database.createObjectStore('budgets', {
+                        keyPath: 'id',
+                        autoIncrement: true
+                    });
+                    store.createIndex('category', 'category', { unique: true });
+                }
+
+                // Notifications store (v2)
+                if (!database.objectStoreNames.contains('notifications')) {
+                    const store = database.createObjectStore('notifications', {
+                        keyPath: 'id',
+                        autoIncrement: true
+                    });
+                    store.createIndex('key', 'key', { unique: false });
+                    store.createIndex('read', 'read', { unique: false });
+                    store.createIndex('createdAt', 'createdAt', { unique: false });
+                }
             };
 
             request.onsuccess = (event) => {
