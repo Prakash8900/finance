@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.fibbl.cashbook",
-      "sha256_cert_fingerprints": [
-        "REPLACE_WITH_YOUR_PLAY_CONSOLE_APP_SIGNING_SHA256_FINGERPRINT"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.fiibble.twa",
+        "sha256_cert_fingerprints": ["32:54:29:15:62:4A:4C:06:B3:7F:A3:1D:C3:A6:BE:DC:2A:B6:F4:99:BF:17:0A:44:92:FD:6B:10:CB:68:84:23"]
+      }
+    }]
