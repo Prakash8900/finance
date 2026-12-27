@@ -52,6 +52,7 @@ const App = (() => {
             EMIManager.init();
             AnalyticsManager.init();
             NotificationCenter.init();
+            if (typeof MonetizationManager !== 'undefined') MonetizationManager.init();
 
             bindEvents();
 
@@ -560,8 +561,8 @@ const App = (() => {
     }
 
     // ── Service Worker & Instant Installed-PWA Updates ───────
-    var APP_VERSION = '2.2';
-    var APP_CACHE_TAG = 'fibbl-cache-v8';
+    var APP_VERSION = '2.3';
+    var APP_CACHE_TAG = 'fibbl-cache-v9';
     var swRegistration = null;
     var waitingWorkerRef = null;
     var updateCheckInFlight = false;

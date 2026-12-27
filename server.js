@@ -14,13 +14,20 @@ const NO_CACHE_HEADERS = {
 
 // Always revalidate service worker, HTML shell, manifest, and version metadata
 // so installed mobile PWAs immediately detect new updates without reinstall.
-const ROOT_NO_CACHE_FILES = ['index.html', 'config.js', 'manifest.json', 'sw.js', 'version.json'];
+const ROOT_NO_CACHE_FILES = ['index.html', 'config.js', 'manifest.json', 'sw.js', 'version.json', 'privacy-policy.html'];
 for (const file of ROOT_NO_CACHE_FILES) {
   app.get('/' + file, (_req, res) => {
     res.set(NO_CACHE_HEADERS);
     res.sendFile(path.join(ROOT_DIR, file));
   });
 }
+
+// Digital Asset Links for Google Play Store Trusted Web Activity (TWA)
+app.get('/.well-known/assetlinks.json', (_req, res) => {
+  res.set(NO_CACHE_HEADERS);
+  res.type('application/json');
+  res.sendFile(path.join(ROOT_DIR, '.well-known', 'assetlinks.json'), { dotfiles: 'allow' });
+});
 
 // Serve static assets directory with must-revalidate
 app.use('/assets', express.static(path.join(ROOT_DIR, 'assets'), {

@@ -217,6 +217,11 @@ const StatementConverter = (() => {
 
     async function processFile() {
         if (!state.selectedFile) return;
+        if (typeof MonetizationManager !== 'undefined' && !MonetizationManager.canImportStatement()) {
+            MonetizationManager.showProSheet();
+            App.showToast('Free monthly import limit reached — upgrade to Fibbl Pro');
+            return;
+        }
         const resSection = document.getElementById('conv-results');
         if (resSection) resSection.classList.add('hidden');
         hideRecovery();
@@ -272,6 +277,7 @@ const StatementConverter = (() => {
             if (state.transactions.length === 0) {
                 showRecovery();
             } else {
+                if (typeof MonetizationManager !== 'undefined') MonetizationManager.recordPdfImport();
                 renderResults();
                 App.showToast(`Extracted ${state.transactions.length} transactions`);
             }
@@ -383,6 +389,9 @@ const StatementConverter = (() => {
         state.ocrConfidenceNotice = false;
 
         normalizeAndValidate();
+        if (typeof MonetizationManager !== 'undefined' && state.transactions.length > 0) {
+            MonetizationManager.recordPdfImport();
+        }
         setProgress(false);
         renderResults();
         App.showToast(`Extracted ${state.transactions.length} rows from PDF`);

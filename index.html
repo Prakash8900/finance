@@ -507,6 +507,11 @@
                     <!-- MODE 1: SMART BANK STATEMENT CONVERTER (PDF / OCR / XLS / XLSX / CSV) -->
                     <div id="import-mode-converter" class="conv-wrap">
 
+                        <div id="conv-quota-bar" class="pro-quota-bar">
+                            <span id="conv-quota-text" class="pro-quota-text">Pro Preview · Unlimited statement imports active</span>
+                            <button type="button" id="conv-quota-upgrade" class="pro-quota-btn">View Plans</button>
+                        </div>
+
                         <section class="panel-card">
                             <div class="panel-card-head">
                                 <h2 class="section-heading sm">Upload Bank Statement</h2>
@@ -742,6 +747,17 @@
             <!-- VIEW 7: SETTINGS -->
             <main id="view-settings" class="view hidden">
                 <div class="settings-container">
+                    <button type="button" id="btn-open-pro" class="pro-hero-card">
+                        <div class="pro-hero-left">
+                            <span class="pro-hero-badge">PRO</span>
+                            <div>
+                                <div class="pro-hero-title">Fibbl Pro Plans</div>
+                                <div id="settings-pro-status" class="pro-hero-sub">Preview mode · View planned Pro pricing</div>
+                            </div>
+                        </div>
+                        <span class="pro-hero-arrow">›</span>
+                    </button>
+
                     <div class="settings-section">
                         <h3 class="settings-section-title">Mobile Notifications</h3>
                         <div class="settings-item">
@@ -832,7 +848,7 @@
                         <h3 class="settings-section-title">About &amp; Updates</h3>
                         <div class="settings-item">
                             <span class="settings-item-label">Fibbl Mobile Finance</span>
-                            <span id="app-version-label" class="settings-item-value">2.2</span>
+                            <span id="app-version-label" class="settings-item-value">2.3</span>
                         </div>
                         <button class="settings-item clickable" id="btn-check-update" type="button">
                             <div>
@@ -841,6 +857,13 @@
                             </div>
                             <span class="settings-arrow">›</span>
                         </button>
+                        <a class="settings-item clickable settings-item-link" href="./privacy-policy.html" target="_blank" rel="noopener">
+                            <div>
+                                <div class="settings-item-label">Privacy Policy</div>
+                                <div class="settings-item-sub">Offline-first data &amp; Play Store compliance</div>
+                            </div>
+                            <span class="settings-arrow">›</span>
+                        </a>
                     </div>
                 </div>
                 <input type="file" id="import-file-input" accept=".json" class="sr-only">
@@ -1314,6 +1337,27 @@
         </div>
     </div>
 
+    <div id="dialog-pro" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="Fibbl Pro Plans">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <h3 class="dialog-title">Fibbl Pro</h3>
+                <button id="btn-pro-close" class="icon-btn-sm" type="button" aria-label="Close">×</button>
+            </div>
+            <p class="muted-meta mb-3">Keep daily Cash Book free forever. Upgrade for unlimited statement conversions &amp; business tools.</p>
+            <ul class="pro-feature-list">
+                <li><strong>Unlimited PDF Statement Conversions</strong> (with Password Unlock &amp; OCR)</li>
+                <li><strong>Unlimited Cash Book Accounts</strong> (Personal, Shop, Business)</li>
+                <li><strong>Clean Fibble Excel (`.xlsx`) Exports</strong> &amp; Auto Balance Check</li>
+                <li><strong>Ad-Free Experience</strong> &amp; Priority Updates</li>
+            </ul>
+            <div id="pro-plans-grid" class="pro-plan-grid"></div>
+            <p id="pro-billing-note" class="pro-billing-note"></p>
+            <button type="button" id="btn-pro-action" class="btn-primary full-width">Close Preview</button>
+            <a id="btn-pro-external" class="btn-primary full-width pro-ext-link hidden" href="#" target="_blank" rel="noopener">Unlock Pro</a>
+        </div>
+    </div>
+
     <div id="dialog-confirm" class="dialog-overlay hidden" role="alertdialog" aria-label="Confirmation">
         <div class="dialog compact-dialog">
             <p id="confirm-message" class="confirm-text">Are you sure?</p>
@@ -1350,6 +1394,7 @@
     <script src="assets/js/converter/excel-generator.js"></script>
     <script src="assets/js/converter/sample-data.js"></script>
     <script src="assets/js/statement-converter.js"></script>
+    <script src="assets/js/monetization.js"></script>
     <script src="assets/js/app.js"></script>
 </body>
 </html>
