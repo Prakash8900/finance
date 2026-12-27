@@ -755,6 +755,16 @@
                             </label>
                         </div>
                         <div class="settings-item">
+                            <div>
+                                <div class="settings-item-label">Notification Sound</div>
+                                <div class="settings-item-sub">Play chime &amp; vibrate on mobile alerts</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-notif-sound" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-item">
                             <span class="settings-item-label">Low Balance Alert Below</span>
                             <input type="number" id="settings-low-balance" class="settings-inline-input wide tabular" min="0" step="100" aria-label="Low balance threshold">
                         </div>
@@ -819,11 +829,18 @@
                     </div>
 
                     <div class="settings-section">
-                        <h3 class="settings-section-title">About</h3>
+                        <h3 class="settings-section-title">About &amp; Updates</h3>
                         <div class="settings-item">
                             <span class="settings-item-label">Fibbl Mobile Finance</span>
-                            <span class="settings-item-value">2.1</span>
+                            <span id="app-version-label" class="settings-item-value">2.2</span>
                         </div>
+                        <button class="settings-item clickable" id="btn-check-update" type="button">
+                            <div>
+                                <div class="settings-item-label">Check for App Update</div>
+                                <div id="settings-update-status" class="settings-item-sub">Updates safely keep all your data</div>
+                            </div>
+                            <span class="settings-arrow">›</span>
+                        </button>
                     </div>
                 </div>
                 <input type="file" id="import-file-input" accept=".json" class="sr-only">
@@ -946,7 +963,7 @@
                     <span class="qa-label">Add EMI</span>
                 </button>
             </div>
-            <button type="button" class="btn-secondary full-width" data-quick="import">Import Bank Statement (CSV / Excel)</button>
+            <button type="button" class="btn-secondary full-width" data-quick="import">Import Bank Statement (PDF / Excel / CSV)</button>
         </div>
     </div>
 
@@ -1262,6 +1279,38 @@
                 <button id="conv-detail-close" class="icon-btn-sm" type="button" aria-label="Close">×</button>
             </div>
             <div id="conv-detail-body"></div>
+        </div>
+    </div>
+
+    <div id="dialog-conv-password" class="dialog-overlay sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="Unlock Protected PDF">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="dialog-head">
+                <h3 class="dialog-title">Unlock Protected PDF</h3>
+                <button id="conv-pwd-close" class="icon-btn-sm" type="button" aria-label="Close">×</button>
+            </div>
+            <p id="conv-pwd-filename" class="muted-meta mb-3">Enter the password to read this bank statement.</p>
+            <div class="form-group">
+                <label for="conv-pdf-password">PDF Password</label>
+                <div class="pwd-input-wrap">
+                    <input type="password" id="conv-pdf-password" class="form-input" placeholder="Enter statement password" autocomplete="off">
+                    <button type="button" id="conv-pwd-toggle" class="pwd-eye-btn" aria-label="Show password">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+                <div id="conv-pwd-error" class="pwd-error hidden" role="alert"></div>
+            </div>
+            <div class="pwd-hint-box">
+                <strong>Common Bank Passwords:</strong><br>
+                • SBI: First 4 letters of name + DDMM or DOB + Mobile<br>
+                • HDFC: Customer ID · ICICI: First 4 letters + DDMM<br>
+                • Axis / Kotak: Name/CRN + DOB (DDMM)
+            </div>
+            <p class="pwd-privacy-note">Password is used only in memory on your phone and is never saved.</p>
+            <div class="dialog-buttons">
+                <button id="conv-pwd-cancel" class="btn-secondary" type="button">Cancel</button>
+                <button id="conv-pwd-submit" class="btn-primary" type="button">Unlock &amp; Read</button>
+            </div>
         </div>
     </div>
 

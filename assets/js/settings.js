@@ -39,6 +39,10 @@ const SettingsManager = (() => {
         var alertsEl = document.getElementById('toggle-browser-alerts');
         if (alertsEl) alertsEl.checked = alertsEnabled === true && ('Notification' in window && Notification.permission === 'granted');
 
+        var soundVal = await Repository.settings.get('notificationSound');
+        var soundEl = document.getElementById('toggle-notif-sound');
+        if (soundEl) soundEl.checked = soundVal !== false;
+
         if (typeof NotificationCenter !== 'undefined') NotificationCenter.updatePermissionUI();
 
         // Google Drive status
@@ -164,6 +168,26 @@ const SettingsManager = (() => {
                     NotificationCenter.updatePermissionUI();
                     App.showToast('Phone pop-up alerts disabled');
                 }
+            });
+        }
+
+        var soundEl = document.getElementById('toggle-notif-sound');
+        if (soundEl) {
+            soundEl.addEventListener('change', async function() {
+                await Repository.settings.set('notificationSound', this.checked);
+                if (this.checked && typeof NotificationCenter !== 'undefined') {
+                    NotificationCenter.playChime(true);
+                    App.showToast('Notification sound ON');
+                } else {
+                    App.showToast('Notification sound OFF');
+                }
+            });
+        }
+
+        var btnCheckUpdate = document.getElementById('btn-check-update');
+        if (btnCheckUpdate) {
+            btnCheckUpdate.addEventListener('click', function() {
+                if (App.checkForAppUpdate) App.checkForAppUpdate(true);
             });
         }
 

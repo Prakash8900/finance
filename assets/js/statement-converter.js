@@ -23,7 +23,9 @@ const StatementConverter = (() => {
         sourceRowCount: 0,
         ignoredRowCount: 0,
         debugInfo: null,
-        ocrConfidenceNotice: false
+        ocrConfidenceNotice: false,
+        openingBalance: null,
+        pdfPassword: null
     };
 
     const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
@@ -140,6 +142,7 @@ const StatementConverter = (() => {
         state.debugInfo = res.debug;
         state.deletedRows = [];
         state.ocrConfidenceNotice = false;
+        state.openingBalance = null;
         state.activeFilter = 'all';
         state.searchQuery = '';
         const searchEl = document.getElementById('conv-search-input');
@@ -167,6 +170,9 @@ const StatementConverter = (() => {
         state.transactions = [];
         state.validationReport = null;
         state.deletedRows = [];
+        state.openingBalance = null;
+        state.pdfPassword = null;
+        hidePasswordSheet();
         const fileIn = document.getElementById('conv-file-input');
         if (fileIn) fileIn.value = '';
         const box = document.getElementById('conv-file-info');
@@ -195,6 +201,7 @@ const StatementConverter = (() => {
         }
         state.selectedFile = file;
         state.fileType = ext === 'pdf' ? 'pdf' : (ext === 'csv' ? 'csv' : 'excel');
+        state.pdfPassword = null;
         hideRecovery();
         showFileInfo(file);
     }
@@ -219,11 +226,16 @@ const StatementConverter = (() => {
             const buffer = await readAsArrayBuffer(state.selectedFile);
             state.fileBuffer = buffer;
             if (state.fileType === 'pdf') {
-                await processPdf(buffer, state.selectedFile.name);
+                await processPdf(buffer, state.selectedFile.name, state.pdfPassword);
             } else {
                 await processExcel(buffer, state.selectedFile.name);
             }
         } catch (err) {
+            if (err && (err.code === 'PASSWORD_REQUIRED' || err.code === 'PASSWORD_INCORRECT')) {
+                setProgress(false);
+                openPasswordSheet(err.code === 'PASSWORD_INCORRECT' ? err.message : '');
+                return;
+            }
             console.error('Converter error:', err);
             setProgress(false);
             App.showToast(err.message || 'Failed to read statement.');
@@ -240,6 +252,7 @@ const StatementConverter = (() => {
         state.sourceRowCount = parseResult.totalSourceRows;
         state.ignoredRowCount = parseResult.ignoredRowsCount;
         state.ocrConfidenceNotice = false;
+        state.openingBalance = null;
         state.pdfDocForOcr = null;
         state.debugInfo = {
             fileType: state.fileType === 'csv' ? 'CSV' : 'Excel',
@@ -265,8 +278,72 @@ const StatementConverter = (() => {
         }, 250);
     }
 
-    async function processPdf(buffer, filename) {
-        setProgress(true, 18, 'Loading PDF reader...');
+    function openPasswordSheet(errorMsg) {
+        const dlg = document.getElementById('dialog-conv-password');
+        const input = document.getElementById('conv-pdf-password');
+        const errEl = document.getElementById('conv-pwd-error');
+        const fileEl = document.getElementById('conv-pwd-filename');
+        if (!dlg) return;
+        if (fileEl && state.selectedFile) {
+            fileEl.textContent = `Enter password for "${state.selectedFile.name}"`;
+        }
+        if (errEl) {
+            errEl.textContent = errorMsg || '';
+            errEl.classList.toggle('hidden', !errorMsg);
+        }
+        if (input) {
+            input.type = 'password';
+            if (!errorMsg) input.value = '';
+        }
+        dlg.classList.remove('hidden');
+        setTimeout(() => { if (input) input.focus(); }, 120);
+    }
+
+    function hidePasswordSheet() {
+        const dlg = document.getElementById('dialog-conv-password');
+        const input = document.getElementById('conv-pdf-password');
+        const errEl = document.getElementById('conv-pwd-error');
+        if (dlg) dlg.classList.add('hidden');
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+        if (input) input.value = '';
+    }
+
+    async function submitPasswordUnlock() {
+        const input = document.getElementById('conv-pdf-password');
+        const errEl = document.getElementById('conv-pwd-error');
+        const pwd = input ? input.value : '';
+        if (!pwd) {
+            if (errEl) {
+                errEl.textContent = 'Please enter the PDF password.';
+                errEl.classList.remove('hidden');
+            }
+            if (input) input.focus();
+            return;
+        }
+        if (!state.fileBuffer || !state.selectedFile) {
+            hidePasswordSheet();
+            return;
+        }
+        state.pdfPassword = pwd;
+        const dlg = document.getElementById('dialog-conv-password');
+        if (dlg) dlg.classList.add('hidden');
+        setProgress(true, 15, 'Unlocking protected PDF...');
+        try {
+            await processPdf(state.fileBuffer, state.selectedFile.name, pwd);
+        } catch (err) {
+            if (err && (err.code === 'PASSWORD_REQUIRED' || err.code === 'PASSWORD_INCORRECT')) {
+                setProgress(false);
+                state.pdfPassword = null;
+                openPasswordSheet('Incorrect password. Please check and try again.');
+                return;
+            }
+            setProgress(false);
+            App.showToast(err.message || 'Could not unlock PDF.');
+        }
+    }
+
+    async function processPdf(buffer, filename, password = null) {
+        setProgress(true, 18, password ? 'Unlocking PDF...' : 'Loading PDF reader...');
         await loadScriptOnce(PDFJS_CDN, () => Boolean(window.pdfjsLib));
         const pdfResult = await PDFParser.parse(buffer, filename, (p) => {
             if (p.stage === 'EXTRACTING_PAGE') {
@@ -274,7 +351,11 @@ const StatementConverter = (() => {
             } else {
                 setProgress(true, 40, p.message);
             }
-        });
+        }, password);
+
+        // Clear password from memory as soon as PDF is unlocked successfully
+        state.pdfPassword = null;
+        hidePasswordSheet();
 
         state.detectedBank = pdfResult.bankInfo;
         state.debugInfo = pdfResult.debug;
@@ -298,6 +379,7 @@ const StatementConverter = (() => {
         state.columnMapping = pdfResult.columnDetection.mapping;
         state.sourceRowCount = pdfResult.totalSourceRows;
         state.ignoredRowCount = pdfResult.ignoredRowsCount;
+        state.openingBalance = (pdfResult.openingBalance !== undefined) ? pdfResult.openingBalance : null;
         state.ocrConfidenceNotice = false;
 
         normalizeAndValidate();
@@ -378,7 +460,7 @@ const StatementConverter = (() => {
             };
         });
         state.transactions = list;
-        state.validationReport = Validator.validateTransactions(state.transactions);
+        state.validationReport = Validator.validateTransactions(state.transactions, state.openingBalance);
     }
 
     function renderResults() {
@@ -574,7 +656,7 @@ const StatementConverter = (() => {
         } else if (field === 'refNo') {
             tx.refNo = value;
         }
-        state.validationReport = Validator.validateTransactions(state.transactions);
+        state.validationReport = Validator.validateTransactions(state.transactions, state.openingBalance);
         renderResults();
     }
 
@@ -584,7 +666,7 @@ const StatementConverter = (() => {
         const removed = state.transactions.splice(pos, 1)[0];
         state.deletedRows.push({ tx: removed, pos });
         state.transactions.forEach((t, i) => { t.index = i; });
-        state.validationReport = Validator.validateTransactions(state.transactions);
+        state.validationReport = Validator.validateTransactions(state.transactions, state.openingBalance);
         renderResults();
         App.showToast('Row removed', 'Undo', undoDelete);
     }
@@ -594,7 +676,7 @@ const StatementConverter = (() => {
         const last = state.deletedRows.pop();
         state.transactions.splice(last.pos, 0, last.tx);
         state.transactions.forEach((t, i) => { t.index = i; });
-        state.validationReport = Validator.validateTransactions(state.transactions);
+        state.validationReport = Validator.validateTransactions(state.transactions, state.openingBalance);
         renderResults();
         App.showToast('Row restored');
     }
@@ -618,7 +700,7 @@ const StatementConverter = (() => {
             credit: 0,
             balance: Math.round((prevBal - 100) * 100) / 100
         });
-        state.validationReport = Validator.validateTransactions(state.transactions);
+        state.validationReport = Validator.validateTransactions(state.transactions, state.openingBalance);
         renderResults();
     }
 
@@ -833,6 +915,30 @@ const StatementConverter = (() => {
         if (btnDetailClose) btnDetailClose.addEventListener('click', () => document.getElementById('dialog-conv-detail').classList.add('hidden'));
         const detOverlay = document.getElementById('dialog-conv-detail');
         if (detOverlay) detOverlay.addEventListener('click', e => { if (e.target === detOverlay) detOverlay.classList.add('hidden'); });
+
+        // Password unlock dialog
+        const btnPwdSubmit = document.getElementById('conv-pwd-submit');
+        if (btnPwdSubmit) btnPwdSubmit.addEventListener('click', submitPasswordUnlock);
+        const btnPwdCancel = document.getElementById('conv-pwd-cancel');
+        if (btnPwdCancel) btnPwdCancel.addEventListener('click', hidePasswordSheet);
+        const btnPwdClose = document.getElementById('conv-pwd-close');
+        if (btnPwdClose) btnPwdClose.addEventListener('click', hidePasswordSheet);
+        const pwdOverlay = document.getElementById('dialog-conv-password');
+        if (pwdOverlay) pwdOverlay.addEventListener('click', e => { if (e.target === pwdOverlay) hidePasswordSheet(); });
+        const pwdInput = document.getElementById('conv-pdf-password');
+        if (pwdInput) {
+            pwdInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); submitPasswordUnlock(); }
+            });
+        }
+        const pwdToggle = document.getElementById('conv-pwd-toggle');
+        if (pwdToggle && pwdInput) {
+            pwdToggle.addEventListener('click', () => {
+                const isPwd = pwdInput.type === 'password';
+                pwdInput.type = isPwd ? 'text' : 'password';
+                pwdToggle.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+            });
+        }
 
         // Filters & search
         document.querySelectorAll('.conv-filter-btn').forEach(btn => {

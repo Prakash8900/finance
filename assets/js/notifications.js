@@ -5,6 +5,66 @@
  */
 const NotificationCenter = (() => {
     let activeFilter = 'all'; // all | unread
+    let audioCtx = null;
+
+    function unlockAudio() {
+        try {
+            var AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) return;
+            if (!audioCtx) audioCtx = new AudioCtor();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(function() {});
+            }
+        } catch (_e) {}
+    }
+
+    async function isSoundEnabled() {
+        try {
+            var val = await Repository.settings.get('notificationSound');
+            // Default ON when never set
+            return val !== false;
+        } catch (_e) {
+            return true;
+        }
+    }
+
+    async function playChime(force) {
+        try {
+            if (!force) {
+                var on = await isSoundEnabled();
+                if (!on) return;
+            }
+            var AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) return;
+            if (!audioCtx) audioCtx = new AudioCtor();
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume().catch(function() {});
+            }
+            var now = audioCtx.currentTime;
+            var notes = [
+                { freq: 880, start: 0, dur: 0.14, gain: 0.18 },
+                { freq: 1174.66, start: 0.12, dur: 0.24, gain: 0.22 }
+            ];
+            notes.forEach(function(n) {
+                var osc = audioCtx.createOscillator();
+                var g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(n.freq, now + n.start);
+                g.gain.setValueAtTime(0.0001, now + n.start);
+                g.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+                osc.connect(g);
+                g.connect(audioCtx.destination);
+                osc.start(now + n.start);
+                osc.stop(now + n.start + n.dur + 0.02);
+            });
+            if (navigator.vibrate) {
+                navigator.vibrate([180, 80, 180]);
+            }
+        } catch (_e) {
+            // Audio blocked until user gesture — ignore gracefully
+        }
+    }
 
     function esc(str) {
         var d = document.createElement('div');
@@ -58,6 +118,7 @@ const NotificationCenter = (() => {
             if (!enabled && !force) return false;
             if (getPermissionState() !== 'granted') return false;
 
+            var soundOn = await isSoundEnabled();
             var tag = (opts && opts.tag) || ('fibbl-' + Date.now());
             var view = (opts && opts.actionView) || 'transactions';
             var payload = {
@@ -66,9 +127,14 @@ const NotificationCenter = (() => {
                 badge: 'assets/images/icon-192.png',
                 tag: tag,
                 renotify: true,
-                vibrate: [120, 60, 120],
+                silent: !soundOn,
+                vibrate: soundOn ? [220, 100, 220] : [80],
                 data: { view: view }
             };
+
+            if (soundOn) {
+                playChime(force);
+            }
 
             if ('serviceWorker' in navigator) {
                 var reg = await navigator.serviceWorker.getRegistration();
@@ -92,7 +158,8 @@ const NotificationCenter = (() => {
             new Notification(title, {
                 body: body,
                 icon: 'assets/images/icon-192.png',
-                tag: tag
+                tag: tag,
+                silent: !soundOn
             });
             return true;
         } catch (e) {
@@ -145,6 +212,9 @@ const NotificationCenter = (() => {
             actionView: data.actionView,
             force: data.force === true
         });
+        if (!delivered && (data.force === true || data.playSound !== false)) {
+            playChime(data.force === true);
+        }
         await updateBadge();
         var dialog = document.getElementById('dialog-notifications');
         if (dialog && !dialog.classList.contains('hidden')) {
@@ -427,6 +497,11 @@ const NotificationCenter = (() => {
     }
 
     function init() {
+        // Unlock Web Audio on first user interaction so mobile notification chime plays reliably
+        ['pointerdown', 'touchstart', 'click'].forEach(function(evt) {
+            document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+        });
+
         var btnOpen = document.getElementById('btn-notifications');
         if (btnOpen) btnOpen.addEventListener('click', show);
 
@@ -509,6 +584,8 @@ const NotificationCenter = (() => {
         updateBadge: updateBadge,
         updatePermissionUI: updatePermissionUI,
         getPermissionState: getPermissionState,
-        requestBrowserPermission: requestBrowserPermission
+        requestBrowserPermission: requestBrowserPermission,
+        playChime: playChime,
+        isSoundEnabled: isSoundEnabled
     };
 })();

@@ -1,9 +1,9 @@
 /**
  * Fibbl – Service Worker
- * Offline caching + real mobile notifications + user-triggered update banner.
+ * Offline caching + real mobile notifications (with sound/vibration) + instant PWA update detection.
  */
 
-const CACHE_NAME = 'fibbl-cache-v6';
+const CACHE_NAME = 'fibbl-cache-v8';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -42,20 +42,33 @@ const ASSETS_TO_CACHE = [
 ];
 
 // ── Install ──────────────────────────────────────────────────
-// Do NOT auto-skipWaiting here so existing users get a friendly
-// "New Update Available — Tap to Refresh" banner instead of a jarring swap.
+// Use cache:'reload' so installing a new SW always pulls fresh files
+// from the server instead of reusing a stale HTTP cache entry.
 self.addEventListener('install', function(event) {
     event.waitUntil(
         caches.open(CACHE_NAME).then(function(cache) {
-            return cache.addAll(ASSETS_TO_CACHE);
+            return Promise.all(
+                ASSETS_TO_CACHE.map(function(url) {
+                    return fetch(url, { cache: 'reload' }).then(function(res) {
+                        if (res && res.ok) {
+                            return cache.put(url, res);
+                        }
+                    }).catch(function() {
+                        return cache.add(url);
+                    });
+                })
+            );
         })
     );
 });
 
-// ── Messages (user tapped "Update Now") ──────────────────────
+// ── Messages (user tapped "Update" or requested version) ─────
 self.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SKIP_WAITING') {
+    if (!event.data) return;
+    if (event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
+    } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+        event.ports[0].postMessage({ cache: CACHE_NAME });
     }
 });
 
@@ -80,16 +93,39 @@ self.addEventListener('activate', function(event) {
 self.addEventListener('fetch', function(event) {
     if (event.request.method !== 'GET') return;
 
-    // Bypass external APIs, fonts, and on-demand CDN scripts (PDF.js / Tesseract)
-    if (event.request.url.includes('googleapis.com') ||
-        event.request.url.includes('accounts.google.com') ||
-        event.request.url.includes('fonts.googleapis.com') ||
-        event.request.url.includes('fonts.gstatic.com') ||
-        event.request.url.includes('cdnjs.cloudflare.com') ||
-        event.request.url.includes('cdn.jsdelivr.net')) {
+    var url = event.request.url;
+
+    // Always bypass version check, external APIs, fonts, and on-demand CDN scripts
+    if (url.includes('version.json') ||
+        url.includes('sw.js') ||
+        url.includes('googleapis.com') ||
+        url.includes('accounts.google.com') ||
+        url.includes('fonts.googleapis.com') ||
+        url.includes('fonts.gstatic.com') ||
+        url.includes('cdnjs.cloudflare.com') ||
+        url.includes('cdn.jsdelivr.net')) {
         return;
     }
 
+    // Network-first for HTML navigation so installed PWAs stay fresh when online
+    if (event.request.mode === 'navigate' || event.request.destination === 'document') {
+        event.respondWith(
+            fetch(event.request, { cache: 'no-store' }).then(function(networkResponse) {
+                if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                    var clone = networkResponse.clone();
+                    caches.open(CACHE_NAME).then(function(cache) {
+                        cache.put('./index.html', clone);
+                    });
+                }
+                return networkResponse;
+            }).catch(function() {
+                return caches.match('./index.html');
+            })
+        );
+        return;
+    }
+
+    // Atomic cache-first for JS/CSS/images tied to CACHE_NAME
     event.respondWith(
         caches.match(event.request).then(function(cachedResponse) {
             if (cachedResponse) {

@@ -188,7 +188,7 @@ const Normalizer = {
     if (description) {
       const chqMatch = description.match(/(?:chq|cheque|chk)[\s.:#-]*(\d{6,10})\b/i);
       if (chqMatch) return chqMatch[1];
-      const upiMatch = description.match(/UPI[\/\-_:]+(\d{10,14})\b/i);
+      const upiMatch = description.match(/UPI[\/\-_:]+(?:(?:CR|DR)[\/\-_:]+)?(\d{10,14})\b/i);
       if (upiMatch) return upiMatch[1];
       const utrMatch = description.match(/(?:utr|rrn|txn\s*id)[\s.:#-]*([A-Z0-9]{8,22})\b/i);
       if (utrMatch) return utrMatch[1];

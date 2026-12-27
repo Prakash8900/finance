@@ -2359,6 +2359,56 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .conv-issue.warning { background: var(--amber-soft); color: var(--amber); }
 .conv-issue.error { background: var(--crimson-soft); color: var(--crimson); }
 
+/* ── PDF Password Unlock Sheet ────────────────────────────── */
+.pwd-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.pwd-input-wrap .form-input {
+    padding-right: 44px;
+}
+.pwd-eye-btn {
+    position: absolute;
+    right: 6px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 8px;
+}
+.pwd-eye-btn:active {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+.pwd-error {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--crimson);
+}
+.pwd-hint-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+.pwd-privacy-note {
+    margin: 8px 0 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
 /* ── Reduced Motion ───────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

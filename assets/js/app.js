@@ -559,31 +559,117 @@ const App = (() => {
         return el ? (el.value || APP_CONFIG.CURRENCY_SYMBOL) : APP_CONFIG.CURRENCY_SYMBOL;
     }
 
-    // ── Service Worker & PWA ─────────────────────────────────
+    // ── Service Worker & Instant Installed-PWA Updates ───────
+    var APP_VERSION = '2.2';
+    var APP_CACHE_TAG = 'fibbl-cache-v8';
+    var swRegistration = null;
+    var waitingWorkerRef = null;
+    var updateCheckInFlight = false;
+
+    function showUpdateBanner(worker, remoteVer) {
+        if (worker) waitingWorkerRef = worker;
+        var banner = document.getElementById('app-update-banner');
+        if (banner) {
+            var sub = banner.querySelector('.pwa-banner-sub');
+            if (sub && remoteVer) {
+                sub.textContent = 'Version ' + remoteVer + ' ready · Data stays safe';
+            }
+            banner.classList.remove('hidden');
+        }
+        var statusEl = document.getElementById('settings-update-status');
+        if (statusEl) {
+            statusEl.textContent = remoteVer
+                ? ('Update v' + remoteVer + ' available — tap Update!')
+                : 'New update ready — tap Update!';
+            statusEl.className = 'settings-item-sub emerald';
+        }
+    }
+
+    async function applyAppUpdate() {
+        var banner = document.getElementById('app-update-banner');
+        if (banner) banner.classList.add('hidden');
+        showToast('Updating Fibbl...');
+
+        if (waitingWorkerRef) {
+            waitingWorkerRef.postMessage({ type: 'SKIP_WAITING' });
+            // Safety fallback if controllerchange doesn't fire within 2.5s
+            setTimeout(function() {
+                window.location.reload();
+            }, 2500);
+            return;
+        }
+
+        // Fallback for older installed PWAs with stuck caches (never touches IndexedDB!)
+        try {
+            if ('caches' in window) {
+                var keys = await caches.keys();
+                await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+            }
+            if (swRegistration) {
+                await swRegistration.update().catch(function() {});
+                if (swRegistration.waiting) {
+                    swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                    setTimeout(function() { window.location.reload(); }, 1500);
+                    return;
+                }
+            }
+        } catch (_e) {}
+        window.location.reload();
+    }
+
+    async function checkForAppUpdate(manual) {
+        if (updateCheckInFlight) return;
+        updateCheckInFlight = true;
+        var statusEl = document.getElementById('settings-update-status');
+        if (manual && statusEl) {
+            statusEl.textContent = 'Checking for updates...';
+            statusEl.className = 'settings-item-sub';
+        }
+        try {
+            if (swRegistration) {
+                await swRegistration.update().catch(function() {});
+                if (swRegistration.waiting && navigator.serviceWorker.controller) {
+                    showUpdateBanner(swRegistration.waiting);
+                    if (manual) showToast('New update available! Tap Update.');
+                    return;
+                }
+            }
+            var res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+            if (res && res.ok) {
+                var info = await res.json();
+                var isNew = (info.cache && info.cache !== APP_CACHE_TAG) || (info.version && info.version !== APP_VERSION);
+                if (isNew) {
+                    if (swRegistration) await swRegistration.update().catch(function() {});
+                    showUpdateBanner(swRegistration ? swRegistration.waiting : null, info.version);
+                    if (manual) showToast('Update v' + info.version + ' found! Tap Update.');
+                    return;
+                }
+            }
+            if (statusEl) {
+                statusEl.textContent = 'You are on the latest version (' + APP_VERSION + ')';
+                statusEl.className = 'settings-item-sub emerald';
+            }
+            if (manual) showToast('App is already up to date!');
+        } catch (_err) {
+            if (manual) {
+                if (statusEl) {
+                    statusEl.textContent = 'Check internet connection to update';
+                    statusEl.className = 'settings-item-sub';
+                }
+                showToast('Could not check — check internet');
+            }
+        } finally {
+            updateCheckInFlight = false;
+        }
+    }
 
     function registerServiceWorker() {
-        if (!('serviceWorker' in navigator)) return;
-
-        var waitingWorker = null;
-        var refreshing = false;
-
-        var showUpdateBanner = function(worker) {
-            waitingWorker = worker;
-            var banner = document.getElementById('app-update-banner');
-            if (banner) banner.classList.remove('hidden');
-        };
+        var verLbl = document.getElementById('app-version-label');
+        if (verLbl) verLbl.textContent = APP_VERSION;
 
         var btnUpdate = document.getElementById('btn-app-update');
         if (btnUpdate) {
-            btnUpdate.addEventListener('click', function() {
-                var banner = document.getElementById('app-update-banner');
-                if (banner) banner.classList.add('hidden');
-                if (waitingWorker) {
-                    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-                } else {
-                    window.location.reload();
-                }
-            });
+            btnUpdate.addEventListener('click', applyAppUpdate);
         }
 
         var btnDismiss = document.getElementById('btn-app-update-dismiss');
@@ -594,6 +680,12 @@ const App = (() => {
             });
         }
 
+        if (!('serviceWorker' in navigator)) {
+            checkForAppUpdate(false);
+            return;
+        }
+
+        var refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', function() {
             if (!refreshing) {
                 refreshing = true;
@@ -601,10 +693,17 @@ const App = (() => {
             }
         });
 
-        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
+            swRegistration = reg;
+
+            // Check immediately on launch
+            reg.update().catch(function() {});
+            setTimeout(function() { checkForAppUpdate(false); }, 1500);
+
             if (reg.waiting && navigator.serviceWorker.controller) {
                 showUpdateBanner(reg.waiting);
             }
+
             reg.addEventListener('updatefound', function() {
                 var newWorker = reg.installing;
                 if (!newWorker) return;
@@ -614,12 +713,21 @@ const App = (() => {
                     }
                 });
             });
+
+            // Re-check whenever user opens app again, focuses window, or reconnects online
             document.addEventListener('visibilitychange', function() {
                 if (document.visibilityState === 'visible') {
-                    reg.update().catch(function() {});
+                    checkForAppUpdate(false);
                 }
             });
-        }).catch(function() {});
+            window.addEventListener('focus', function() { checkForAppUpdate(false); });
+            window.addEventListener('online', function() { checkForAppUpdate(false); });
+
+            // Periodic background check every 30 minutes while app stays open
+            setInterval(function() { checkForAppUpdate(false); }, 30 * 60 * 1000);
+        }).catch(function() {
+            checkForAppUpdate(false);
+        });
     }
 
     var deferredInstallPrompt = null;
@@ -702,7 +810,8 @@ const App = (() => {
         closeSidebar: closeSidebar,
         showTransactionView: showTransactionView,
         showImportView: showImportView,
-        refreshQuickWidgets: refreshQuickWidgets
+        refreshQuickWidgets: refreshQuickWidgets,
+        checkForAppUpdate: checkForAppUpdate
     };
 })();
 

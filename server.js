@@ -6,20 +6,35 @@ const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = '0.0.0.0';
 const ROOT_DIR = __dirname;
 
-// Serve static assets directory
-app.use('/assets', express.static(path.join(ROOT_DIR, 'assets')));
+const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+  'Pragma': 'no-cache',
+  'Expires': '0'
+};
 
-// Serve allowed root static files explicitly so server/config metadata files are not exposed
-const ROOT_FILES = ['index.html', 'config.js', 'manifest.json', 'sw.js'];
-for (const file of ROOT_FILES) {
+// Always revalidate service worker, HTML shell, manifest, and version metadata
+// so installed mobile PWAs immediately detect new updates without reinstall.
+const ROOT_NO_CACHE_FILES = ['index.html', 'config.js', 'manifest.json', 'sw.js', 'version.json'];
+for (const file of ROOT_NO_CACHE_FILES) {
   app.get('/' + file, (_req, res) => {
+    res.set(NO_CACHE_HEADERS);
     res.sendFile(path.join(ROOT_DIR, file));
   });
 }
 
+// Serve static assets directory with must-revalidate
+app.use('/assets', express.static(path.join(ROOT_DIR, 'assets'), {
+  etag: true,
+  maxAge: 0,
+  setHeaders: (res) => {
+    res.set('Cache-Control', 'no-cache, must-revalidate');
+  }
+}));
+
 // SPA fallback for client navigation
 app.use((req, res) => {
-  if (req.method === 'GET' && !path.extname(req.path)) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && !path.extname(req.path)) {
+    res.set(NO_CACHE_HEADERS);
     return res.sendFile(path.join(ROOT_DIR, 'index.html'));
   }
   return res.status(404).end();

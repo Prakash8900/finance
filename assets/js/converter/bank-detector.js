@@ -27,15 +27,20 @@ const BankDetector = {
     ],
     description: [
       /^description$/i, /^narration$/i, /^particulars$/i, /^transaction[\s._-]?details$/i,
+      /^transaction[\s._-]?reference$/i, /^txn[\s._-]?ref(erence)?$/i,
       /^transaction[\s._-]?remarks$/i, /^remarks$/i, /^details$/i, /^memo$/i,
-      /^narrative$/i, /^desc$/i, /^transaction[\s._-]?description$/i
+      /^narrative$/i, /^desc$/i, /^transaction[\s._-]?description$/i, /^reference$/i
     ],
     refNo: [
+      /^ref\.?[\s._-]?no\.?[\s._-]?(\/|\\)[\s._-]?chq\.?[\s._-]?no\.?$/i,
+      /^ref\.?[\s._-]?(\/|\\)[\s._-]?chq\.?[\s._-]?no\.?$/i,
+      /^chq\.?[\s._-]?(\/|\\)[\s._-]?ref\.?[\s._-]?no\.?$/i,
       /^ref[\s._-]?(\/|\\)?[\s._-]?cheque[\s._-]?no\.?$/i, /^cheque[\s._-]?(\/|\\)?[\s._-]?ref[\s._-]?no\.?$/i,
-      /^cheque[\s._-]?no\.?$/i, /^cheque[\s._-]?number$/i, /^chq[\s._-]?no\.?$/i,
-      /^ref[\s._-]?no\.?$/i, /^reference[\s._-]?no\.?$/i, /^reference[\s._-]?number$/i,
+      /^cheque[\s._-]?no\.?$/i, /^cheque[\s._-]?number$/i, /^chq\.?[\s._-]?no\.?$/i,
+      /^ref\.?[\s._-]?no\.?$/i, /^reference[\s._-]?no\.?$/i, /^reference[\s._-]?number$/i,
       /^ref[\s._-]?num$/i, /^utr$/i, /^rrn$/i, /^trans(action)?[\s._-]?id$/i,
-      /^txn[\s._-]?id$/i, /^upi[\s._-]?ref(erence)?$/i, /^bank[\s._-]?ref(erence)?$/i
+      /^txn[\s._-]?id$/i, /^upi[\s._-]?ref(erence)?$/i, /^bank[\s._-]?ref(erence)?$/i,
+      /^inst(rument)?[\s._-]?no\.?$/i
     ],
     debit: [
       /^debit$/i, /^withdrawal$/i, /^withdrawal[\s._-]?amount$/i, /^withdrawal[\s._-]?amount\s*\(inr\)$/i,
