@@ -578,8 +578,8 @@ const App = (() => {
     }
 
     // ── Service Worker & Instant Installed-PWA Updates ───────
-    var APP_VERSION = '2.5';
-    var APP_CACHE_TAG = 'fibbl-cache-v11';
+    var APP_VERSION = '2.6';
+    var APP_CACHE_TAG = 'fibbl-cache-v12';
     var swRegistration = null;
     var waitingWorkerRef = null;
     var updateCheckInFlight = false;

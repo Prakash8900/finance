@@ -6,7 +6,7 @@ on:
       version_code:
         description: "Android versionCode (increase for every new release)"
         required: false
-        default: "25"
+        default: "26"
   push:
     tags:
       - "android-v*"
@@ -39,7 +39,7 @@ jobs:
 
       - name: Install Capacitor 6 & native Android plugins
         run: |
-          npm install --no-save \
+          npm install --save \
             @capacitor/core@6 \
             @capacitor/cli@6 \
             @capacitor/android@6 \
@@ -57,7 +57,7 @@ jobs:
 
       - name: Configure Android permissions & version
         env:
-          BUILD_VERSION_CODE: ${{ github.event.inputs.version_code || '25' }}
+          BUILD_VERSION_CODE: ${{ github.event.inputs.version_code || '26' }}
         run: node scripts/configure-android.js
 
       - name: Generate Android launcher icons & splash screen
@@ -98,13 +98,34 @@ jobs:
             -draw "roundrectangle 24,42 64,56 4,4" \
             "$RES/drawable/ic_stat_fibbl.png"
 
-      - name: Sync Capacitor native plugins
+      - name: Sync & verify Capacitor native plugins
         run: |
           npx cap sync android
           echo "=== Linked Capacitor Plugins ==="
-          cat android/app/src/main/assets/capacitor.plugins.json || true
+          cat android/app/src/main/assets/capacitor.plugins.json
+          node -e "
+            const fs = require('fs');
+            const list = JSON.parse(fs.readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8'));
+            const pkgs = list.map(x => x.pkg);
+            const required = [
+              '@capacitor/app',
+              '@capacitor/local-notifications',
+              '@capacitor/filesystem',
+              '@capacitor/share',
+              '@capacitor/haptics',
+              '@capacitor/status-bar',
+              '@capacitor/splash-screen',
+              '@capgo/capacitor-native-biometric'
+            ];
+            const missing = required.filter(p => !pkgs.includes(p));
+            console.log('VERIFIED LINKED PLUGINS:', pkgs);
+            if (missing.length > 0) {
+              console.error('FAILED - MISSING NATIVE PLUGINS:', missing);
+              process.exit(1);
+            }
+          "
           echo "=== AndroidManifest.xml ==="
-          cat android/app/src/main/AndroidManifest.xml || true
+          cat android/app/src/main/AndroidManifest.xml
 
       - name: Build unsigned Release APK
         working-directory: android

@@ -1,5 +1,5 @@
 {
-  "version": "2.5",
-  "cache": "fibbl-cache-v11",
-  "notes": "100% offline PDF.js reader, Android back-button & predictive-back fix, reliable notifications & biometric unlock, currency dropdown, test sample fix, polished Pro plans"
+  "version": "2.6",
+  "cache": "fibbl-cache-v12",
+  "notes": "Fix Capacitor native plugin linking in CI APK build (Notifications, Biometric Unlock, Hardware Back Button, Native Share, Haptics, Status Bar)"
 }
