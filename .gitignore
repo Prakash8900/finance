@@ -5,3 +5,5 @@ dist/
 *.keystore
 *.jks
 .env
+public/assets/aistudio/
+src/assets/images/
