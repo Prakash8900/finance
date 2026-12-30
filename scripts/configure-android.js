@@ -34,8 +34,12 @@ function patchManifest() {
     if (!xml.includes('android:allowBackup=')) {
         xml = xml.replace('<application', '<application android:allowBackup="false"');
     }
+    // Disable Android 13/14+ predictive back override so Capacitor backButton works reliably
+    if (!xml.includes('android:enableOnBackInvokedCallback=')) {
+        xml = xml.replace('<application', '<application android:enableOnBackInvokedCallback="false"');
+    }
     fs.writeFileSync(MANIFEST_PATH, xml, 'utf8');
-    console.log(`AndroidManifest.xml updated (+${missing.length} permissions).`);
+    console.log(`AndroidManifest.xml updated (+${missing.length} permissions, back-invoked disabled).`);
 }
 
 function patchGradle() {

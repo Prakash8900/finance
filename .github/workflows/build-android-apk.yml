@@ -6,7 +6,7 @@ on:
       version_code:
         description: "Android versionCode (increase for every new release)"
         required: false
-        default: "24"
+        default: "25"
   push:
     tags:
       - "android-v*"
@@ -57,7 +57,7 @@ jobs:
 
       - name: Configure Android permissions & version
         env:
-          BUILD_VERSION_CODE: ${{ github.event.inputs.version_code || '24' }}
+          BUILD_VERSION_CODE: ${{ github.event.inputs.version_code || '25' }}
         run: node scripts/configure-android.js
 
       - name: Generate Android launcher icons & splash screen
@@ -91,8 +91,20 @@ jobs:
             \( "$ICON" -resize 320x320 \) -gravity center -composite \
             "$RES/drawable/splash.png"
 
+          # Monochrome white notification icon ("F") drawn without font dependency
+          convert -size 96x96 xc:none -fill white \
+            -draw "roundrectangle 24,14 40,82 4,4" \
+            -draw "roundrectangle 24,14 74,30 4,4" \
+            -draw "roundrectangle 24,42 64,56 4,4" \
+            "$RES/drawable/ic_stat_fibbl.png"
+
       - name: Sync Capacitor native plugins
-        run: npx cap sync android
+        run: |
+          npx cap sync android
+          echo "=== Linked Capacitor Plugins ==="
+          cat android/app/src/main/assets/capacitor.plugins.json || true
+          echo "=== AndroidManifest.xml ==="
+          cat android/app/src/main/AndroidManifest.xml || true
 
       - name: Build unsigned Release APK
         working-directory: android

@@ -525,7 +525,7 @@
                                 <div class="import-drop-sub">PDF · XLSX · XLS · CSV</div>
                                 <div class="import-drop-hint">Auto-stops at bank legends &amp; verifies balance</div>
                             </div>
-                            <input type="file" id="conv-file-input" accept=".pdf,.xls,.xlsx,.csv" class="sr-only">
+                            <input type="file" id="conv-file-input" accept="application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/comma-separated-values,.pdf,.xls,.xlsx,.csv" class="sr-only">
 
                             <div id="conv-file-info" class="conv-file-bar hidden">
                                 <div class="conv-file-meta">
@@ -666,7 +666,7 @@
                             <div class="import-drop-sub">XLSX · XLS · CSV</div>
                             <div class="import-drop-hint">Tap to pick file</div>
                         </div>
-                        <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="sr-only">
+                        <input type="file" id="excel-file-input" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/comma-separated-values,.xlsx,.xls,.csv" class="sr-only">
 
                         <div id="import-file-info" class="import-file-info hidden">
                             <div class="import-file-name" id="import-file-name"></div>
@@ -833,7 +833,21 @@
                         </div>
                         <div class="settings-item">
                             <span class="settings-item-label">Currency Symbol</span>
-                            <input type="text" id="settings-currency" class="settings-inline-input" maxlength="3" aria-label="Currency symbol">
+                            <select id="settings-currency" class="form-select settings-currency-select" aria-label="Currency symbol">
+                                <option value="₹">₹ INR</option>
+                                <option value="$">$ USD</option>
+                                <option value="€">€ EUR</option>
+                                <option value="£">£ GBP</option>
+                                <option value="د.إ">د.إ AED</option>
+                                <option value="৳">৳ BDT</option>
+                                <option value="Rs">Rs PKR/NPR</option>
+                                <option value="RM">RM MYR</option>
+                                <option value="S$">S$ SGD</option>
+                                <option value="A$">A$ AUD</option>
+                                <option value="C$">C$ CAD</option>
+                                <option value="¥">¥ JPY</option>
+                                <option value="CHF">CHF</option>
+                            </select>
                         </div>
                         <button class="settings-item clickable" id="btn-settings-categories" type="button">
                             <span class="settings-item-label">Manage Categories</span>

@@ -27,7 +27,7 @@
       "overlaysWebView": false
     },
     "LocalNotifications": {
-      "smallIcon": "ic_launcher",
+      "smallIcon": "ic_stat_fibbl",
       "iconColor": "#059669"
     }
   }

@@ -25,9 +25,12 @@ const StatementConverter = (() => {
         debugInfo: null,
         ocrConfidenceNotice: false,
         openingBalance: null,
-        pdfPassword: null
+        pdfPassword: null,
+        isPreset: false,
+        activePresetId: null
     };
 
+    const PDFJS_LOCAL = './assets/vendor/pdfjs/pdf.min.js';
     const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
     const TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
 
@@ -127,31 +130,44 @@ const StatementConverter = (() => {
     }
 
     function loadPreset(presetId) {
-        const res = SampleData.loadPreset(presetId);
-        state.selectedFile = { name: res.preset.filename, size: 42000 };
-        state.fileType = 'excel';
-        state.pdfDocForOcr = null;
-        state.detectedBank = res.bankInfo;
-        state.rawHeaders = res.headers;
-        state.extractedRows = res.extractedRows;
-        state.columnMapping = res.columnDetection.mapping;
-        state.sourceRowCount = res.totalSourceRows;
-        state.ignoredRowCount = res.ignoredRowsCount;
-        state.transactions = res.validationReport.transactions;
-        state.validationReport = res.validationReport;
-        state.debugInfo = res.debug;
-        state.deletedRows = [];
-        state.ocrConfidenceNotice = false;
-        state.openingBalance = null;
-        state.activeFilter = 'all';
-        state.searchQuery = '';
-        const searchEl = document.getElementById('conv-search-input');
-        if (searchEl) searchEl.value = '';
+        try {
+            const res = SampleData.loadPreset(presetId);
+            state.selectedFile = { name: res.preset.filename, size: 42000 };
+            state.isPreset = true;
+            state.activePresetId = res.preset.id;
+            state.fileType = 'excel';
+            state.pdfDocForOcr = null;
+            state.detectedBank = res.bankInfo;
+            state.rawHeaders = res.headers;
+            state.extractedRows = res.extractedRows;
+            state.columnMapping = res.columnDetection.mapping;
+            state.sourceRowCount = res.totalSourceRows;
+            state.ignoredRowCount = res.ignoredRowsCount;
+            state.transactions = res.validationReport.transactions;
+            state.validationReport = res.validationReport;
+            state.debugInfo = res.debug;
+            state.deletedRows = [];
+            state.ocrConfidenceNotice = false;
+            state.openingBalance = null;
+            state.activeFilter = 'all';
+            state.searchQuery = '';
+            const searchEl = document.getElementById('conv-search-input');
+            if (searchEl) searchEl.value = '';
 
-        hideRecovery();
-        showFileInfo(state.selectedFile);
-        renderResults();
-        App.showToast('Loaded sample: ' + res.preset.name);
+            hideRecovery();
+            showFileInfo(state.selectedFile);
+            const btnConvert = document.getElementById('conv-btn-convert');
+            if (btnConvert) btnConvert.textContent = 'Reload Sample';
+            renderResults();
+            const resEl = document.getElementById('conv-results');
+            if (resEl) {
+                setTimeout(() => resEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+            }
+            App.showToast('Loaded sample: ' + res.preset.name);
+        } catch (err) {
+            console.error('Sample preset error:', err);
+            App.showToast('Could not load sample: ' + ((err && err.message) || 'error'));
+        }
     }
 
     function showFileInfo(file) {
@@ -165,6 +181,8 @@ const StatementConverter = (() => {
 
     function resetConverter() {
         state.selectedFile = null;
+        state.isPreset = false;
+        state.activePresetId = null;
         state.fileBuffer = null;
         state.pdfDocForOcr = null;
         state.transactions = [];
@@ -172,6 +190,8 @@ const StatementConverter = (() => {
         state.deletedRows = [];
         state.openingBalance = null;
         state.pdfPassword = null;
+        const btnConvert = document.getElementById('conv-btn-convert');
+        if (btnConvert) btnConvert.textContent = 'Convert Statement';
         hidePasswordSheet();
         const fileIn = document.getElementById('conv-file-input');
         if (fileIn) fileIn.value = '';
@@ -195,13 +215,23 @@ const StatementConverter = (() => {
 
     function handleFileSelected(file) {
         const ext = (file.name.split('.').pop() || '').toLowerCase();
-        if (!['pdf', 'xls', 'xlsx', 'csv'].includes(ext)) {
+        const mime = String(file.type || '').toLowerCase();
+        let detected = null;
+        if (ext === 'pdf' || mime === 'application/pdf') detected = 'pdf';
+        else if (ext === 'csv' || mime.includes('csv')) detected = 'csv';
+        else if (ext === 'xls' || ext === 'xlsx' || mime.includes('excel') || mime.includes('spreadsheet')) detected = 'excel';
+
+        if (!detected) {
             App.showToast('Upload a PDF, XLS, XLSX, or CSV statement.');
             return;
         }
         state.selectedFile = file;
-        state.fileType = ext === 'pdf' ? 'pdf' : (ext === 'csv' ? 'csv' : 'excel');
+        state.isPreset = false;
+        state.activePresetId = null;
+        state.fileType = detected;
         state.pdfPassword = null;
+        const btnConvert = document.getElementById('conv-btn-convert');
+        if (btnConvert) btnConvert.textContent = 'Convert Statement';
         hideRecovery();
         showFileInfo(file);
     }
@@ -216,6 +246,10 @@ const StatementConverter = (() => {
     }
 
     async function processFile() {
+        if (state.isPreset && state.activePresetId) {
+            loadPreset(state.activePresetId);
+            return;
+        }
         if (!state.selectedFile) return;
         if (typeof MonetizationManager !== 'undefined' && !MonetizationManager.canImportStatement()) {
             MonetizationManager.showProSheet();
@@ -349,8 +383,12 @@ const StatementConverter = (() => {
     }
 
     async function processPdf(buffer, filename, password = null) {
-        setProgress(true, 18, password ? 'Unlocking PDF...' : 'Loading PDF reader...');
-        await loadScriptOnce(PDFJS_CDN, () => Boolean(window.pdfjsLib));
+        setProgress(true, 18, password ? 'Unlocking PDF...' : 'Loading offline PDF reader...');
+        try {
+            await loadScriptOnce(PDFJS_LOCAL, () => Boolean(window.pdfjsLib));
+        } catch (_localErr) {
+            await loadScriptOnce(PDFJS_CDN, () => Boolean(window.pdfjsLib));
+        }
         const pdfResult = await PDFParser.parse(buffer, filename, (p) => {
             if (p.stage === 'EXTRACTING_PAGE') {
                 setProgress(true, 22 + Math.round((p.page / p.totalPages) * 38), p.message);

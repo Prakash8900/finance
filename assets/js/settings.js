@@ -74,17 +74,18 @@ const SettingsManager = (() => {
 
         var bioSupported = NativeBridge.isBiometricSupported();
         var bioOn = await NativeBridge.isBiometricEnabled();
+        var bioReason = NativeBridge.getBiometricReason ? NativeBridge.getBiometricReason() : '';
         if (bioToggle) {
-            bioToggle.checked = bioSupported && bioOn;
-            bioToggle.disabled = !bioSupported || !locked;
+            bioToggle.checked = bioSupported && locked && bioOn;
+            bioToggle.disabled = !NativeBridge.isNative();
         }
         if (bioStatus) {
             if (!NativeBridge.isNative()) {
                 bioStatus.textContent = 'Available in the Fibbl Android app';
             } else if (!bioSupported) {
-                bioStatus.textContent = 'No fingerprint or face lock enrolled on phone';
+                bioStatus.textContent = bioReason || 'No fingerprint or face lock enrolled on phone';
             } else if (!locked) {
-                bioStatus.textContent = 'Enable App Lock (PIN) first';
+                bioStatus.textContent = 'Tap switch to set PIN & enable Biometric Unlock';
             } else {
                 bioStatus.textContent = bioOn ? 'Active on this device' : 'Off — using 4-digit PIN only';
             }
@@ -253,10 +254,24 @@ const SettingsManager = (() => {
         if (bioToggleEl) {
             bioToggleEl.addEventListener('change', async function() {
                 if (typeof NativeBridge === 'undefined') return;
-                if (!NativeBridge.isBiometricSupported()) {
+                if (!NativeBridge.isNative()) {
                     this.checked = false;
                     App.showToast('Biometric unlock requires the Android app');
                     return;
+                }
+                if (this.checked) {
+                    const okBio = await NativeBridge.verifyBiometricNow();
+                    if (!okBio) {
+                        this.checked = false;
+                        await refreshSecurityUI();
+                        return;
+                    }
+                    const lockedNow = await NativeBridge.isLockEnabled();
+                    if (!lockedNow) {
+                        this.checked = false;
+                        NativeBridge.openSetupPin({ autoEnableBiometric: true });
+                        return;
+                    }
                 }
                 await NativeBridge.setBiometricEnabled(this.checked);
                 await refreshSecurityUI();

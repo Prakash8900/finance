@@ -64,7 +64,7 @@ const PDFParser = {
       throw new Error('PDF reader needs internet once to load PDF.js.');
     }
     if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = './assets/vendor/pdfjs/pdf.worker.min.js';
     }
     if (onProgress) onProgress({ stage: 'READING', message: password ? 'Unlocking PDF...' : 'Reading PDF document...' });
 
@@ -89,9 +89,7 @@ const PDFParser = {
     let pdfDoc;
     const rawBytes = new Uint8Array(arrayBuffer);
     const baseOpts = {
-      data: rawBytes.slice(),
-      cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-      cMapPacked: true
+      data: rawBytes.slice()
     };
     if (password) baseOpts.password = password;
 
@@ -102,13 +100,11 @@ const PDFParser = {
       if (isPasswordErr(err)) {
         throw makePasswordError(err);
       }
-      // Retry without web worker in case worker CDN is blocked in strict webviews/iframes
+      // Retry without web worker for Android WebView compatibility
       try {
         const fallbackOpts = {
           data: rawBytes.slice(),
-          disableWorker: true,
-          cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-          cMapPacked: true
+          disableWorker: true
         };
         if (password) fallbackOpts.password = password;
         const fallbackTask = pdfjsLib.getDocument(fallbackOpts);

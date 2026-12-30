@@ -1,5 +1,5 @@
 {
-  "version": "2.4",
-  "cache": "fibbl-cache-v10",
-  "notes": "Offline Android APK support: Biometric/PIN App Lock, Scheduled EMI Alarms, Native Share Sheet, Hardware Back Button"
+  "version": "2.5",
+  "cache": "fibbl-cache-v11",
+  "notes": "100% offline PDF.js reader, Android back-button & predictive-back fix, reliable notifications & biometric unlock, currency dropdown, test sample fix, polished Pro plans"
 }

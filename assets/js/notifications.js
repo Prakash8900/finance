@@ -492,7 +492,7 @@ const NotificationCenter = (() => {
     async function requestBrowserPermission() {
         if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
             var nPerm = await NativeBridge.requestNativeNotifPermission();
-            nativePermCache = nPerm;
+            nativePermCache = nPerm === 'granted' ? 'granted' : (nPerm === 'denied' ? 'denied' : 'default');
             if (nPerm === 'granted') {
                 await Repository.settings.set('browserAlerts', true);
                 updatePermissionUI();
@@ -507,7 +507,12 @@ const NotificationCenter = (() => {
             }
             await Repository.settings.set('browserAlerts', false);
             updatePermissionUI();
-            App.showToast('Enable notifications in Android Settings');
+            if (nPerm === 'error') {
+                var detail = NativeBridge.getLastNotifError ? NativeBridge.getLastNotifError() : '';
+                App.showToast(detail ? ('Notification error: ' + detail) : 'Could not enable notifications');
+            } else {
+                App.showToast('Allow Notifications for Fibbl in Android App Settings');
+            }
             return false;
         }
         if (!('Notification' in window)) {

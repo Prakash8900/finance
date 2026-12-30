@@ -74,8 +74,8 @@ const MonetizationManager = (() => {
         const btn = document.getElementById('conv-quota-upgrade');
         if (bar && txt) {
             if (!cfg.ENABLED) {
-                txt.textContent = 'Pro Preview · Unlimited statement imports active';
-                if (btn) btn.textContent = 'View Plans';
+                txt.textContent = 'Free Edition · All statement & Pro tools unlocked';
+                if (btn) btn.textContent = 'Plans';
                 bar.classList.remove('limit-hit');
             } else if (isProActive()) {
                 txt.textContent = 'Fibbl Pro Active · Unlimited statement imports';
@@ -98,7 +98,7 @@ const MonetizationManager = (() => {
             } else if (cfg.ENABLED) {
                 settingsStatus.textContent = `Free plan (${used}/${limit} imports this month) · Upgrade`;
             } else {
-                settingsStatus.textContent = 'Preview mode · View planned Pro pricing';
+                settingsStatus.textContent = 'All features unlocked · View Pro plans';
             }
         }
     }
@@ -156,12 +156,12 @@ const MonetizationManager = (() => {
 
         if (!cfg.ENABLED) {
             if (ctaBtn) {
-                ctaBtn.textContent = 'Close Preview';
+                ctaBtn.textContent = `Continue Free · ${label}`;
                 ctaBtn.classList.remove('hidden');
             }
             if (extLink) extLink.classList.add('hidden');
             if (noteEl) {
-                noteEl.textContent = 'Checkout is turned off right now (preview mode). All features are unlocked until you connect Google Play Billing or a payment link in config.js.';
+                noteEl.textContent = 'All features are currently unlocked free for everyone. Live payments turn on automatically when you add your Play Store Billing SKU or Razorpay PAYMENT_LINK_URL in config.js.';
             }
             return;
         }
