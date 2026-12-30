@@ -67,8 +67,22 @@ const App = (() => {
             }
 
             await NotificationCenter.runChecks();
-            registerServiceWorker();
-            initPWA();
+            if (typeof NativeBridge !== 'undefined') {
+                await NativeBridge.init();
+            }
+            var isNativeApp = typeof NativeBridge !== 'undefined' && NativeBridge.isNative();
+            if (isNativeApp) {
+                var verLblNative = document.getElementById('app-version-label');
+                if (verLblNative) verLblNative.textContent = APP_VERSION + ' (Android)';
+                var updBtn = document.getElementById('btn-check-update');
+                if (updBtn) {
+                    var updStatus = document.getElementById('settings-update-status');
+                    if (updStatus) updStatus.textContent = 'Offline Android build — updates via APK/Store';
+                }
+            } else {
+                registerServiceWorker();
+                initPWA();
+            }
         } catch (e) {
             console.error('App initialization error:', e);
         }
@@ -517,6 +531,9 @@ const App = (() => {
         document.documentElement.setAttribute('data-theme', enabled ? 'dark' : 'light');
         var themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) themeMeta.setAttribute('content', enabled ? '#0B1120' : '#0B2545');
+        if (typeof NativeBridge !== 'undefined' && NativeBridge.syncStatusBar) {
+            NativeBridge.syncStatusBar(Boolean(enabled));
+        }
     }
 
     // ── Toast (with optional Undo button) ────────────────────
@@ -561,8 +578,8 @@ const App = (() => {
     }
 
     // ── Service Worker & Instant Installed-PWA Updates ───────
-    var APP_VERSION = '2.3';
-    var APP_CACHE_TAG = 'fibbl-cache-v9';
+    var APP_VERSION = '2.4';
+    var APP_CACHE_TAG = 'fibbl-cache-v10';
     var swRegistration = null;
     var waitingWorkerRef = null;
     var updateCheckInFlight = false;
@@ -788,9 +805,13 @@ const App = (() => {
     function shareApp() {
         var shareData = {
             title: 'Fibbl — Smart Cash Book',
-            text: 'Track cash flow, savings goals, EMIs & budgets offline.',
-            url: window.location.href
+            text: 'Track cash flow, savings goals, EMIs & bank statements offline.',
+            url: 'https://fiibble.netlify.app'
         };
+        if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+            NativeBridge.shareAppText(shareData.title, shareData.text, shareData.url);
+            return;
+        }
         if (navigator.share) navigator.share(shareData).catch(function() {});
         else if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(window.location.href).then(function() { showToast('Link copied!'); }).catch(function() {});

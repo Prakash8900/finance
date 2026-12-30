@@ -37,7 +37,14 @@ const SettingsManager = (() => {
 
         var alertsEnabled = await Repository.settings.get('browserAlerts');
         var alertsEl = document.getElementById('toggle-browser-alerts');
-        if (alertsEl) alertsEl.checked = alertsEnabled === true && ('Notification' in window && Notification.permission === 'granted');
+        if (alertsEl) {
+            if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+                var nPerm = await NativeBridge.getNativeNotifPermission();
+                alertsEl.checked = alertsEnabled === true && nPerm === 'granted';
+            } else {
+                alertsEl.checked = alertsEnabled === true && ('Notification' in window && Notification.permission === 'granted');
+            }
+        }
 
         var soundVal = await Repository.settings.get('notificationSound');
         var soundEl = document.getElementById('toggle-notif-sound');
@@ -45,8 +52,44 @@ const SettingsManager = (() => {
 
         if (typeof NotificationCenter !== 'undefined') NotificationCenter.updatePermissionUI();
 
+        await refreshSecurityUI();
+
         // Google Drive status
         updateGDriveStatus();
+    }
+
+    async function refreshSecurityUI() {
+        if (typeof NativeBridge === 'undefined') return;
+        var locked = await NativeBridge.isLockEnabled();
+        var lockToggle = document.getElementById('toggle-app-lock');
+        var lockStatus = document.getElementById('settings-lock-status');
+        var bioToggle = document.getElementById('toggle-biometric-lock');
+        var bioStatus = document.getElementById('settings-bio-status');
+
+        if (lockToggle) lockToggle.checked = locked;
+        if (lockStatus) {
+            lockStatus.textContent = locked ? 'Active — locks after 30s in background' : 'Protect your cash book with a private PIN';
+            lockStatus.className = locked ? 'settings-item-sub emerald' : 'settings-item-sub';
+        }
+
+        var bioSupported = NativeBridge.isBiometricSupported();
+        var bioOn = await NativeBridge.isBiometricEnabled();
+        if (bioToggle) {
+            bioToggle.checked = bioSupported && bioOn;
+            bioToggle.disabled = !bioSupported || !locked;
+        }
+        if (bioStatus) {
+            if (!NativeBridge.isNative()) {
+                bioStatus.textContent = 'Available in the Fibbl Android app';
+            } else if (!bioSupported) {
+                bioStatus.textContent = 'No fingerprint or face lock enrolled on phone';
+            } else if (!locked) {
+                bioStatus.textContent = 'Enable App Lock (PIN) first';
+            } else {
+                bioStatus.textContent = bioOn ? 'Active on this device' : 'Off — using 4-digit PIN only';
+            }
+            bioStatus.className = (bioSupported && locked && bioOn) ? 'settings-item-sub emerald' : 'settings-item-sub';
+        }
     }
 
     function updateGDriveStatus() {
@@ -191,6 +234,50 @@ const SettingsManager = (() => {
             });
         }
 
+        // Security & App Lock bindings
+        var lockToggleEl = document.getElementById('toggle-app-lock');
+        if (lockToggleEl) {
+            lockToggleEl.addEventListener('change', async function() {
+                if (typeof NativeBridge === 'undefined') return;
+                if (this.checked) {
+                    this.checked = false;
+                    NativeBridge.openSetupPin();
+                } else {
+                    this.checked = true;
+                    NativeBridge.openDisablePin();
+                }
+            });
+        }
+
+        var bioToggleEl = document.getElementById('toggle-biometric-lock');
+        if (bioToggleEl) {
+            bioToggleEl.addEventListener('change', async function() {
+                if (typeof NativeBridge === 'undefined') return;
+                if (!NativeBridge.isBiometricSupported()) {
+                    this.checked = false;
+                    App.showToast('Biometric unlock requires the Android app');
+                    return;
+                }
+                await NativeBridge.setBiometricEnabled(this.checked);
+                await refreshSecurityUI();
+                App.showToast(this.checked ? 'Fingerprint / Face Unlock ON' : 'Biometric unlock OFF');
+            });
+        }
+
+        var btnChangePin = document.getElementById('btn-change-pin');
+        if (btnChangePin) {
+            btnChangePin.addEventListener('click', function() {
+                if (typeof NativeBridge !== 'undefined') NativeBridge.openSetupPin();
+            });
+        }
+
+        var btnLockNow = document.getElementById('btn-lock-now');
+        if (btnLockNow) {
+            btnLockNow.addEventListener('click', function() {
+                if (typeof NativeBridge !== 'undefined') NativeBridge.lockNow();
+            });
+        }
+
         var btnTestAlert = document.getElementById('btn-test-notification');
         if (btnTestAlert) {
             btnTestAlert.addEventListener('click', async function() {
@@ -265,6 +352,7 @@ const SettingsManager = (() => {
         show: show,
         hide: hide,
         init: init,
-        loadSettings: loadSettings
+        loadSettings: loadSettings,
+        refreshSecurityUI: refreshSecurityUI
     };
 })();

@@ -1,5 +1,5 @@
 {
-  "version": "2.3",
-  "cache": "fibbl-cache-v9",
-  "notes": "Fibbl Pro plans, Privacy Policy, and Play Store publish kit"
+  "version": "2.4",
+  "cache": "fibbl-cache-v10",
+  "notes": "Offline Android APK support: Biometric/PIN App Lock, Scheduled EMI Alarms, Native Share Sheet, Hardware Back Button"
 }

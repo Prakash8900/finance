@@ -1,0 +1,158 @@
+name: Build Fibbl Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Android versionCode (increase for every new release)"
+        required: false
+        default: "24"
+  push:
+    tags:
+      - "android-v*"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Verify JavaScript syntax
+        run: npm run build
+
+      - name: Build offline web bundle (./www)
+        run: node scripts/prepare-www.js
+
+      - name: Install Capacitor 6 & native Android plugins
+        run: |
+          npm install --no-save \
+            @capacitor/core@6 \
+            @capacitor/cli@6 \
+            @capacitor/android@6 \
+            @capacitor/app@6 \
+            @capacitor/local-notifications@6 \
+            @capacitor/filesystem@6 \
+            @capacitor/share@6 \
+            @capacitor/status-bar@6 \
+            @capacitor/splash-screen@6 \
+            @capacitor/haptics@6 \
+            @capgo/capacitor-native-biometric@6
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Configure Android permissions & version
+        env:
+          BUILD_VERSION_CODE: ${{ github.event.inputs.version_code || '24' }}
+        run: node scripts/configure-android.js
+
+      - name: Generate Android launcher icons & splash screen
+        run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          fi
+          ICON="assets/images/icon-512.png"
+          RES="android/app/src/main/res"
+
+          declare -A SIZES=(
+            [mdpi]=48
+            [hdpi]=72
+            [xhdpi]=96
+            [xxhdpi]=144
+            [xxxhdpi]=192
+          )
+          for density in "${!SIZES[@]}"; do
+            sz=${SIZES[$density]}
+            mkdir -p "$RES/mipmap-$density"
+            convert "$ICON" -resize "${sz}x${sz}" "$RES/mipmap-$density/ic_launcher.png"
+            convert "$ICON" -resize "${sz}x${sz}" "$RES/mipmap-$density/ic_launcher_round.png"
+            fg_sz=$(( sz * 68 / 100 ))
+            convert -size "${sz}x${sz}" xc:"#0B2545" \
+              \( "$ICON" -resize "${fg_sz}x${fg_sz}" \) -gravity center -composite \
+              "$RES/mipmap-$density/ic_launcher_foreground.png"
+          done
+
+          mkdir -p "$RES/drawable"
+          convert -size 1080x1920 xc:"#0B1120" \
+            \( "$ICON" -resize 320x320 \) -gravity center -composite \
+            "$RES/drawable/splash.png"
+
+      - name: Sync Capacitor native plugins
+        run: npx cap sync android
+
+      - name: Build unsigned Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Align and sign Release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          BT_DIR="$ANDROID_HOME/build-tools/$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          ZIPALIGN="$BT_DIR/zipalign"
+          APKSIGNER="$BT_DIR/apksigner"
+
+          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$UNSIGNED" ]; then
+            UNSIGNED=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          fi
+          echo "Using APK: $UNSIGNED"
+
+          ALIGNED="$RUNNER_TEMP/fibbl-aligned.apk"
+          SIGNED="Fibbl-Android.apk"
+          "$ZIPALIGN" -f -p 4 "$UNSIGNED" "$ALIGNED"
+
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            KS="$RUNNER_TEMP/release.keystore"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+            KP="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            "$APKSIGNER" sign --ks "$KS" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "pass:$KEYSTORE_PASSWORD" \
+              --key-pass "pass:$KP" \
+              --out "$SIGNED" "$ALIGNED"
+            echo "### Signed with your GitHub Release Keystore" >> "$GITHUB_STEP_SUMMARY"
+          else
+            KS="$RUNNER_TEMP/temp-release.keystore"
+            TMP_PASS=$(openssl rand -hex 16)
+            keytool -genkeypair -v -keystore "$KS" -alias fibbl \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$TMP_PASS" -keypass "$TMP_PASS" \
+              -dname "CN=Fibbl, O=Fibbl Finance, C=IN"
+            "$APKSIGNER" sign --ks "$KS" \
+              --ks-key-alias fibbl \
+              --ks-pass "pass:$TMP_PASS" \
+              --key-pass "pass:$TMP_PASS" \
+              --out "$SIGNED" "$ALIGNED"
+            echo "### Notice: Signed with a temporary release key" >> "$GITHUB_STEP_SUMMARY"
+            echo "For future app updates on Uptodown/Play Store, add your permanent keystore as GitHub Secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          "$APKSIGNER" verify --print-certs "$SIGNED"
+          ls -lh "$SIGNED"
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fibbl-Android-APK
+          path: Fibbl-Android.apk
+          retention-days: 30

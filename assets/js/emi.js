@@ -305,6 +305,9 @@ const EMIManager = (() => {
         hideEmiForm();
         await render();
         NotificationCenter.runChecks();
+        if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+            NativeBridge.scheduleNativeEmiReminders();
+        }
     }
 
     function deleteEmi() {
@@ -314,6 +317,9 @@ const EMIManager = (() => {
             await Repository.emis.remove(idToDelete);
             hideEmiForm();
             await render();
+            if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+                NativeBridge.scheduleNativeEmiReminders();
+            }
             App.showToast('EMI deleted');
         });
     }

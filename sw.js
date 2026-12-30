@@ -3,7 +3,7 @@
  * Offline caching + real mobile notifications (with sound/vibration) + instant PWA update detection.
  */
 
-const CACHE_NAME = 'fibbl-cache-v9';
+const CACHE_NAME = 'fibbl-cache-v10';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -13,6 +13,7 @@ const ASSETS_TO_CACHE = [
     './assets/css/style.css',
     './assets/js/db.js',
     './assets/js/repository.js',
+    './assets/js/native-bridge.js',
     './assets/js/notifications.js',
     './assets/js/transactions.js',
     './assets/js/transaction-form.js',

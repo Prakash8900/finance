@@ -18,6 +18,16 @@ const BackupManager = (() => {
 
             var filename = 'Fibbl_Backup_' + dateStr + '.json';
             var blob = new Blob([json], { type: 'application/json' });
+            if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+                await NativeBridge.saveOrShareFile({
+                    filename: filename,
+                    blob: blob,
+                    mimeType: 'application/json',
+                    title: 'Fibbl Backup File'
+                });
+                App.showToast('Backup ready: ' + filename);
+                return;
+            }
             var url = URL.createObjectURL(blob);
 
             var a = document.createElement('a');

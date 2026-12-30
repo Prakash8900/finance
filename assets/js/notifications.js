@@ -102,20 +102,42 @@ const NotificationCenter = (() => {
         return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>';
     }
 
+    let nativePermCache = null;
+
     function getPermissionState() {
+        if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+            if (nativePermCache) return nativePermCache;
+            NativeBridge.getNativeNotifPermission().then(function(state) {
+                if (state && state !== nativePermCache) {
+                    nativePermCache = state;
+                    updatePermissionUI();
+                }
+            });
+            return 'default';
+        }
         if (!('Notification' in window)) return 'unsupported';
         return Notification.permission; // 'granted' | 'denied' | 'default'
     }
 
     /**
-     * Send real OS/mobile notification via Service Worker (required on Android Chrome & iOS PWA).
-     * Falls back to window Notification constructor where available.
+     * Send real OS/mobile notification via native Android LocalNotifications (APK)
+     * or Service Worker (Android Chrome & iOS PWA).
      */
     async function fireMobileNotification(title, body, opts) {
         try {
             var enabled = await Repository.settings.get('browserAlerts');
             var force = opts && opts.force;
             if (!enabled && !force) return false;
+
+            if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+                var nPerm = await NativeBridge.getNativeNotifPermission();
+                nativePermCache = nPerm;
+                if (nPerm !== 'granted') return false;
+                var soundOnNative = await isSoundEnabled();
+                if (soundOnNative) playChime(force);
+                return await NativeBridge.sendNativeNotification(title, body, opts);
+            }
+
             if (getPermissionState() !== 'granted') return false;
 
             var soundOn = await isSoundEnabled();
@@ -468,6 +490,26 @@ const NotificationCenter = (() => {
     }
 
     async function requestBrowserPermission() {
+        if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+            var nPerm = await NativeBridge.requestNativeNotifPermission();
+            nativePermCache = nPerm;
+            if (nPerm === 'granted') {
+                await Repository.settings.set('browserAlerts', true);
+                updatePermissionUI();
+                await NativeBridge.scheduleNativeEmiReminders();
+                await fireMobileNotification('Fibbl Alerts Active', 'You will receive scheduled EMI due date & budget reminders even when the app is closed.', {
+                    tag: 'fibbl-enabled',
+                    actionView: 'emi',
+                    force: true
+                });
+                App.showToast('Native Android reminders enabled!');
+                return true;
+            }
+            await Repository.settings.set('browserAlerts', false);
+            updatePermissionUI();
+            App.showToast('Enable notifications in Android Settings');
+            return false;
+        }
         if (!('Notification' in window)) {
             App.showToast('Add Fibbl to Home Screen to enable mobile alerts');
             updatePermissionUI();

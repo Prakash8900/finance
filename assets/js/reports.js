@@ -227,6 +227,15 @@ const ReportGenerator = (() => {
 
     function downloadFile(content, filename, mimeType) {
         var blob = new Blob([content], { type: mimeType + ';charset=utf-8' });
+        if (typeof NativeBridge !== 'undefined' && NativeBridge.isNative()) {
+            NativeBridge.saveOrShareFile({
+                filename: filename,
+                blob: blob,
+                mimeType: mimeType,
+                title: 'Fibbl Financial Report'
+            });
+            return;
+        }
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
